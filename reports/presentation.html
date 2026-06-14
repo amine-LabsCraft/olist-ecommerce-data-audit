@@ -1,0 +1,2796 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Olist — Audit Data · Dossier Comité Exécutif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@300..700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN SYSTEM — « Editorial Dossier »
+   Inspired by HBR papers × Werkdruck × confidential financial dossier
+   ============================================================ */
+
+:root {
+  /* Palette « Terre brésilienne » */
+  --cream:        #F5F0E6;
+  --cream-soft:   #EFE9DC;
+  --paper:        #EBE3D2;
+  --ink:          #0F1419;
+  --ink-soft:     #1A1F2E;
+  --ink-muted:    #4A4F5E;
+  --line:         #D5CCB8;
+  --line-soft:    #E5DDC8;
+  --terra:        #C5512F;
+  --terra-soft:   #E8B59A;
+  --sage:         #5E7A66;
+  --sage-soft:    #A8B9A2;
+  --mute:         #7C7466;
+  --alert:        #A8332A;
+
+  /* Typographies */
+  --f-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --f-body:    "Instrument Sans", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono:    "JetBrains Mono", "SF Mono", Consolas, monospace;
+
+  /* Échelles typographiques */
+  --fs-mono:   0.72rem;
+  --fs-tiny:   0.78rem;
+  --fs-small:  0.92rem;
+  --fs-body:   1.05rem;
+  --fs-lead:   1.35rem;
+  --fs-h3:     1.8rem;
+  --fs-h2:     2.6rem;
+  --fs-h1:     4.5rem;
+  --fs-mega:   8rem;
+  --fs-monu:   14rem;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; width: 100%; overflow: hidden; }
+body {
+  font-family: var(--f-body);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--cream);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  cursor: none;
+  position: relative;
+}
+
+/* Grain de papier — overlay SVG noise */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.4;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='42'/><feColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.05 0 0 0 0 0.05 0 0 0 0.18 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* Curseur custom — point terracotta */
+.cursor {
+  position: fixed;
+  width: 10px; height: 10px;
+  background: var(--terra);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 10000;
+  transform: translate(-50%, -50%);
+  transition: width .2s, height .2s, background .2s;
+  mix-blend-mode: multiply;
+}
+.cursor.hover { width: 32px; height: 32px; background: var(--terra-soft); }
+
+/* Barre de progression top */
+.progress {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: transparent;
+  z-index: 9998;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--terra);
+  width: 0%;
+  transition: width .35s cubic-bezier(.25,.1,.25,1);
+}
+
+/* Navigation — barre fine en bas, dots centres */
+.nav-dots {
+  position: fixed;
+  bottom: 2.2vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9997;
+  display: flex;
+  flex-direction: row;
+  gap: 5px;
+  align-items: center;
+  padding: 7px 12px;
+  background: rgba(245, 240, 230, 0.88);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+body.dark-nav .nav-dots {
+  background: rgba(15, 20, 25, 0.85);
+  border-color: rgba(245, 240, 230, 0.15);
+}
+.nav-dot {
+  width: 12px;
+  height: 2px;
+  background: var(--line);
+  cursor: none;
+  transition: all .3s;
+  border: none;
+  padding: 0;
+}
+.nav-dot.active { background: var(--terra); width: 28px; }
+.nav-dot:hover  { background: var(--ink); }
+body.dark-nav .nav-dot { background: rgba(245,240,230,0.25); }
+body.dark-nav .nav-dot.active { background: var(--terra); }
+
+/* Boutons fleches lateraux */
+.nav-arrow {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  background: rgba(245, 240, 230, 0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-size: 1.4rem;
+  cursor: none;
+  transition: all .25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9997;
+  border-radius: 50%;
+  opacity: 0.6;
+}
+.nav-arrow:hover {
+  background: var(--terra);
+  color: var(--cream);
+  border-color: var(--terra);
+  opacity: 1;
+}
+.nav-arrow:disabled { opacity: 0.15; pointer-events: none; }
+.nav-arrow.prev { left: 2vw; }
+.nav-arrow.next { right: 2vw; }
+body.dark-nav .nav-arrow {
+  background: rgba(15, 20, 25, 0.7);
+  border-color: rgba(245, 240, 230, 0.2);
+  color: var(--cream);
+}
+
+/* ============================================================
+   SLIDES — mode slideshow (une slide a la fois, transitions)
+   ============================================================ */
+.slide {
+  position: absolute;
+  top: 0; left: 0;
+  height: 100vh;
+  width: 100vw;
+  padding: 4vh 4.5vw 6vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--cream);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(60px);
+  transition:
+    opacity .55s cubic-bezier(.16,1,.3,1),
+    transform .55s cubic-bezier(.16,1,.3,1),
+    visibility 0s .55s;
+  overflow: hidden;
+}
+.slide.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0);
+  transition:
+    opacity .55s cubic-bezier(.16,1,.3,1),
+    transform .55s cubic-bezier(.16,1,.3,1),
+    visibility 0s 0s;
+  z-index: 5;
+}
+.slide.prev {
+  transform: translateX(-60px);
+}
+.slide.dark {
+  background: var(--ink);
+  color: var(--cream);
+}
+
+/* En-tête uniforme de chaque slide */
+.slide-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 1vh;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 2.5vh;
+}
+.slide.dark .slide-head { border-color: rgba(245,240,230,0.15); }
+.slide-section {
+  font-family: var(--f-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--terra);
+  font-weight: 500;
+}
+.slide-folio {
+  font-family: var(--f-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.1em;
+  color: var(--mute);
+}
+.slide.dark .slide-folio { color: var(--sage-soft); }
+
+/* Pied de slide */
+.slide-foot {
+  margin-top: auto;
+  padding-top: 1.5vh;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--f-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.1em;
+  color: var(--mute);
+  text-transform: uppercase;
+}
+.slide.dark .slide-foot { border-color: rgba(245,240,230,0.15); }
+.slide.dark .slide-foot { color: var(--sage-soft); }
+.slide-foot em {
+  font-family: var(--f-display);
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+.slide.dark .slide-foot em { color: var(--sage-soft); }
+
+/* ============================================================
+   TYPOGRAPHIE — pieces
+   ============================================================ */
+.eyebrow {
+  font-family: var(--f-mono);
+  font-size: var(--fs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  color: var(--terra);
+  font-weight: 500;
+  margin-bottom: 1.2rem;
+}
+.kicker {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: var(--fs-lead);
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+h1.display {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: clamp(3rem, 8vw, var(--fs-h1));
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-variation-settings: "opsz" 144, "SOFT" 30;
+  color: var(--ink);
+}
+h1.display em {
+  font-style: italic;
+  color: var(--terra);
+  font-weight: 500;
+}
+h2.title {
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  font-variation-settings: "opsz" 96;
+  margin-bottom: 0.5rem;
+}
+h2.title em { font-style: italic; color: var(--terra); }
+h3.section-title {
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-size: var(--fs-h3);
+  line-height: 1.15;
+}
+.lead {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1rem;
+  color: var(--ink-muted);
+  line-height: 1.35;
+  margin-bottom: 1.5vh;
+  max-width: 70ch;
+}
+.slide.dark .lead { color: var(--sage-soft); }
+
+.dropcap::first-letter {
+  font-family: var(--f-display);
+  font-size: 5.5rem;
+  font-weight: 600;
+  line-height: 0.82;
+  float: left;
+  margin: 0.18em 0.1em -0.1em 0;
+  color: var(--terra);
+  font-variation-settings: "opsz" 144;
+}
+
+.smallcaps {
+  font-family: var(--f-mono);
+  font-size: var(--fs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: var(--mute);
+  font-weight: 500;
+}
+
+.num {
+  font-family: var(--f-mono);
+  font-variant-numeric: tabular-nums;
+}
+.num-display {
+  font-family: var(--f-display);
+  font-variation-settings: "opsz" 144;
+  font-weight: 500;
+  font-feature-settings: "tnum", "ss01";
+}
+
+.hr { height: 1px; background: var(--line); margin: 2rem 0; }
+.hr-terra { background: var(--terra); height: 2px; }
+.hr-thin { background: var(--line-soft); }
+
+/* ============================================================
+   COMPOSITION — grids
+   ============================================================ */
+.grid {
+  display: grid;
+  gap: 3vh 2vw;
+  flex: 1;
+}
+.g-12 { grid-template-columns: repeat(12, 1fr); }
+.g-2 { grid-template-columns: 1fr 1fr; gap: 4vw; }
+.g-3 { grid-template-columns: 1fr 1fr 1fr; gap: 2.5vw; }
+.g-4 { grid-template-columns: repeat(4, 1fr); gap: 1.5vw; }
+.g-2-asym { grid-template-columns: 5fr 7fr; gap: 4vw; }
+.g-2-asym-r { grid-template-columns: 7fr 5fr; gap: 4vw; }
+
+.span-2 { grid-column: span 2; }
+.span-3 { grid-column: span 3; }
+.span-4 { grid-column: span 4; }
+.span-5 { grid-column: span 5; }
+.span-6 { grid-column: span 6; }
+.span-7 { grid-column: span 7; }
+.span-8 { grid-column: span 8; }
+.span-12 { grid-column: span 12; }
+
+/* ============================================================
+   CARDS & MODULES
+   ============================================================ */
+.card {
+  background: var(--paper);
+  padding: 2rem 2rem;
+  border-top: 1px solid var(--line);
+}
+.card-terra { border-top: 2px solid var(--terra); }
+.card-sage { border-top: 2px solid var(--sage); }
+.card-alert { border-top: 2px solid var(--alert); }
+.card-ink { background: var(--ink); color: var(--cream); border-top: 2px solid var(--terra); }
+.card-ink .smallcaps { color: var(--sage-soft); }
+
+.figure-block {
+  background: var(--cream-soft);
+  padding: .9rem;
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.figure-block img {
+  width: 100%;
+  height: auto;
+  max-height: 55vh;
+  object-fit: contain;
+  display: block;
+  filter: contrast(1.02);
+  mix-blend-mode: multiply;
+}
+.fig-caption {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+  margin-top: 0.6rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.5rem;
+}
+
+/* Bloc de description structuree — Ce qu'on voit / Ce que ca signifie / L'action */
+.fig-explain {
+  background: var(--paper);
+  padding: 1rem 1.2rem;
+  border-left: 3px solid var(--terra);
+  margin-top: .8rem;
+}
+.fig-explain h4 {
+  font-family: var(--f-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--terra);
+  font-weight: 500;
+  margin-bottom: 0.2rem;
+}
+.fig-explain h4:not(:first-of-type) { margin-top: 0.55rem; }
+.fig-explain p {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--ink);
+  margin: 0;
+}
+.fig-explain p strong { color: var(--terra); font-weight: 600; }
+.fig-explain .num { font-family: var(--f-mono); }
+
+/* Compact double-figure layout */
+.fig-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2vw;
+  flex: 1;
+  min-height: 0;
+}
+.fig-pair > div { display: flex; flex-direction: column; min-height: 0; }
+
+/* Layout single-figure (apres splits) */
+.fig-solo {
+  display: grid;
+  grid-template-columns: 8fr 5fr;
+  gap: 3vw;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+.fig-solo > div { display: flex; flex-direction: column; min-height: 0; }
+.fig-solo .figure-block { flex: 1; }
+.fig-solo .figure-block img { max-height: 65vh; }
+
+/* Big number — element signature */
+.bignum {
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-variation-settings: "opsz" 144;
+  font-feature-settings: "tnum";
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.bignum.mega { font-size: clamp(5rem, 14vw, var(--fs-mega)); }
+.bignum.monu { font-size: clamp(8rem, 22vw, var(--fs-monu)); }
+.bignum.terra { color: var(--terra); }
+.bignum.alert { color: var(--alert); }
+.bignum.sage { color: var(--sage); }
+.bignum em {
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* ============================================================
+   STRUCTURES SPECIFIQUES
+   ============================================================ */
+
+/* Cover */
+.cover {
+  background: var(--cream);
+  position: relative;
+  justify-content: space-between;
+}
+.cover-mark {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--f-mono);
+  font-size: var(--fs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: var(--mute);
+}
+.cover-title {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: clamp(8rem, 22vw, 22rem);
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  font-variation-settings: "opsz" 144, "wght" 600, "SOFT" 50;
+  color: var(--ink);
+  margin: 2vh 0;
+}
+.cover-title .dot {
+  color: var(--terra);
+  font-variation-settings: "opsz" 144;
+}
+.cover-meta {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  border-top: 1px solid var(--line);
+  padding-top: 2rem;
+}
+.cover-meta-item .smallcaps { display: block; margin-bottom: 0.4rem; }
+.cover-meta-item .value {
+  font-family: var(--f-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+/* Agenda */
+.agenda-row {
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  align-items: baseline;
+  padding: 1.6rem 0;
+  border-top: 1px solid var(--line);
+  gap: 2rem;
+  transition: all .4s;
+}
+.agenda-row:hover { padding-left: 1rem; }
+.agenda-row:hover .agenda-num { color: var(--terra); }
+.agenda-row:last-child { border-bottom: 1px solid var(--line); }
+.agenda-num {
+  font-family: var(--f-mono);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--mute);
+  transition: color .3s;
+}
+.agenda-title {
+  font-family: var(--f-display);
+  font-size: 1.7rem;
+  font-weight: 500;
+  line-height: 1.1;
+}
+.agenda-title small {
+  display: block;
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+  font-weight: 400;
+  margin-top: 0.2rem;
+}
+.agenda-time {
+  font-family: var(--f-mono);
+  font-size: var(--fs-tiny);
+  letter-spacing: 0.15em;
+  color: var(--mute);
+  text-transform: uppercase;
+}
+
+/* Quote slide */
+.pull-quote {
+  position: relative;
+  padding-left: 5vw;
+  max-width: 70vw;
+}
+.pull-quote::before {
+  content: "“";
+  position: absolute;
+  left: -1vw;
+  top: -7vh;
+  font-family: var(--f-display);
+  font-size: clamp(8rem, 18vw, 18rem);
+  color: var(--terra);
+  line-height: 1;
+  font-weight: 500;
+}
+.pull-quote-text {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.8rem, 3.8vw, 3.2rem);
+  line-height: 1.18;
+  color: var(--ink);
+  font-variation-settings: "opsz" 96;
+}
+.pull-quote-text em { color: var(--terra); font-style: italic; }
+.pull-quote-attr {
+  margin-top: 3rem;
+  font-family: var(--f-mono);
+  font-size: var(--fs-tiny);
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: var(--mute);
+}
+
+/* KPI grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.kpi-cell {
+  background: var(--cream);
+  padding: 2rem 1.5rem 1.5rem;
+  position: relative;
+}
+.kpi-cell::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 24px; height: 2px;
+  background: var(--terra);
+}
+.kpi-cell.alert::before { background: var(--alert); }
+.kpi-num {
+  font-family: var(--f-display);
+  font-variation-settings: "opsz" 144;
+  font-feature-settings: "tnum";
+  font-weight: 500;
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  line-height: 1;
+  color: var(--ink);
+  margin: 1.2rem 0 0.4rem;
+}
+.kpi-num.alert { color: var(--alert); }
+.kpi-unit {
+  font-family: var(--f-mono);
+  font-size: var(--fs-tiny);
+  color: var(--mute);
+  margin-bottom: 0.8rem;
+}
+.kpi-label {
+  font-family: var(--f-body);
+  font-size: var(--fs-small);
+  color: var(--ink-soft);
+  line-height: 1.3;
+  border-top: 1px solid var(--line);
+  padding-top: 0.6rem;
+}
+.kpi-id {
+  position: absolute;
+  top: 0.6rem; right: 1rem;
+  font-family: var(--f-mono);
+  font-size: 0.65rem;
+  color: var(--mute);
+  letter-spacing: 0.15em;
+}
+
+/* Tables editoriales */
+.editorial-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--f-body);
+  font-size: var(--fs-small);
+}
+.editorial-table thead th {
+  text-align: left;
+  font-family: var(--f-mono);
+  font-size: var(--fs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--mute);
+  font-weight: 500;
+  padding: 0.8rem 0.6rem;
+  border-bottom: 2px solid var(--ink);
+}
+.editorial-table tbody td {
+  padding: 0.85rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+.editorial-table tbody tr:hover td { background: var(--cream-soft); }
+.editorial-table .num { font-family: var(--f-mono); }
+.editorial-table .pill {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border-radius: 2px;
+}
+.pill-terra { background: var(--terra); color: var(--cream); }
+.pill-sage  { background: var(--sage); color: var(--cream); }
+.pill-alert { background: var(--alert); color: var(--cream); }
+.pill-mute  { background: var(--paper); color: var(--mute); }
+
+/* Pipeline */
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.5vw;
+  margin: 4vh 0;
+}
+.pipe-step {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  position: relative;
+}
+.pipe-step.active { border-color: var(--terra); border-top-width: 2px; }
+.pipe-step .pipe-num {
+  font-family: var(--f-mono);
+  font-size: var(--fs-tiny);
+  color: var(--mute);
+  letter-spacing: 0.15em;
+  margin-bottom: 0.6rem;
+}
+.pipe-step.active .pipe-num { color: var(--terra); }
+.pipe-step .pipe-title {
+  font-family: var(--f-display);
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+}
+.pipe-step .pipe-desc {
+  font-family: var(--f-body);
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+/* Three-problem layout */
+.problem-card {
+  background: var(--ink-soft);
+  padding: 2.5rem 2rem;
+  position: relative;
+  height: 100%;
+}
+.problem-card .pn {
+  font-family: var(--f-display);
+  font-size: 5.5rem;
+  font-weight: 500;
+  font-variation-settings: "opsz" 144;
+  color: var(--terra);
+  line-height: 0.85;
+  margin-bottom: 1rem;
+}
+.problem-card .pt {
+  font-family: var(--f-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--sage-soft);
+  margin-bottom: 0.4rem;
+}
+.problem-card .ph {
+  font-family: var(--f-display);
+  font-size: 1.9rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--cream);
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(245,240,230,0.15);
+}
+.problem-card .pi {
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--terra-soft);
+  margin: 1rem 0 0.3rem;
+}
+.problem-card p {
+  font-size: var(--fs-small);
+  color: var(--cream);
+  opacity: 0.85;
+  line-height: 1.4;
+}
+
+/* Recommandations list */
+.reco-col {
+  display: flex;
+  flex-direction: column;
+}
+.reco-head {
+  font-family: var(--f-mono);
+  font-size: var(--fs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  padding: 0.8rem 0;
+  border-top: 2px solid;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1rem;
+}
+.reco-head.h { color: var(--alert); border-top-color: var(--alert); }
+.reco-head.m { color: var(--terra); border-top-color: var(--terra); }
+.reco-head.b { color: var(--sage); border-top-color: var(--sage); }
+.reco-item {
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--line-soft);
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 1rem;
+}
+.reco-num {
+  font-family: var(--f-mono);
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--mute);
+}
+.reco-title {
+  font-family: var(--f-display);
+  font-size: 1.1rem;
+  font-weight: 500;
+  line-height: 1.2;
+  margin-bottom: 0.2rem;
+}
+.reco-desc {
+  font-family: var(--f-body);
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+}
+
+/* Memo slide */
+.memo-head {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  row-gap: 0.4rem;
+  column-gap: 1rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+.memo-head dt {
+  font-family: var(--f-mono);
+  font-size: var(--fs-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--mute);
+}
+.memo-head dd {
+  font-family: var(--f-display);
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+.memo-section {
+  margin-bottom: 2rem;
+}
+.memo-section .smallcaps { display: block; margin-bottom: 0.6rem; color: var(--terra); letter-spacing: 0.3em; }
+.memo-section p {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+/* Mark / annotation */
+mark {
+  background: linear-gradient(transparent 55%, var(--terra-soft) 55%);
+  padding: 0 0.1em;
+  color: var(--ink);
+}
+
+/* Animations stagger */
+.slide.active .stagger > * {
+  animation: rise .9s cubic-bezier(.16,1,.3,1) backwards;
+}
+.slide.active .stagger > *:nth-child(1) { animation-delay: .1s; }
+.slide.active .stagger > *:nth-child(2) { animation-delay: .2s; }
+.slide.active .stagger > *:nth-child(3) { animation-delay: .3s; }
+.slide.active .stagger > *:nth-child(4) { animation-delay: .4s; }
+.slide.active .stagger > *:nth-child(5) { animation-delay: .5s; }
+.slide.active .stagger > *:nth-child(6) { animation-delay: .6s; }
+.slide.active .stagger > *:nth-child(7) { animation-delay: .7s; }
+.slide.active .stagger > *:nth-child(8) { animation-delay: .8s; }
+.slide.active .stagger > *:nth-child(9) { animation-delay: .9s; }
+.slide.active .stagger > *:nth-child(10){ animation-delay: 1.0s; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Print */
+@media print {
+  body { background: white; }
+  body::before, .cursor, .progress, .nav-dots { display: none; }
+  .slide { page-break-after: always; min-height: auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="progress"><div class="progress-fill" id="pfill"></div></div>
+<button class="nav-arrow prev" id="navPrev" aria-label="Slide precedente">←</button>
+<button class="nav-arrow next" id="navNext" aria-label="Slide suivante">→</button>
+<nav class="nav-dots" id="navDots"></nav>
+
+<!-- =====================================================================
+     SLIDE 01 — COVER
+     ===================================================================== -->
+<section class="slide cover" id="s1">
+  <div class="cover-mark stagger">
+    <span>Olist E-Commerce · Audit Data</span>
+    <span>Confidentiel · Comité Exécutif · v1.0</span>
+  </div>
+
+  <div class="stagger">
+    <div class="eyebrow" style="margin-top:8vh;">Une marketplace. 99 441 histoires. Trois leviers.</div>
+    <h1 class="cover-title">Olist<span class="dot">.</span></h1>
+    <p class="lead" style="margin-top:1vh; max-width: 38ch;">
+      Comprendre une marketplace.<br>
+      Mesurer ce qui compte.<br>
+      <em>Recommander ce qui paie.</em>
+    </p>
+  </div>
+
+  <div class="cover-meta stagger">
+    <div class="cover-meta-item">
+      <span class="smallcaps">Dataset</span>
+      <span class="value">Brazilian E-Commerce</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="smallcaps">Période</span>
+      <span class="value num">Sep 2016 — Oct 2018</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="smallcaps">Volumétrie</span>
+      <span class="value num">99 441 commandes</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="smallcaps">Équipe</span>
+      <span class="value">Data · Module TD</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 02 — SOMMAIRE
+     ===================================================================== -->
+<section class="slide" id="s2">
+  <div class="slide-head">
+    <span class="slide-section">00 · Sommaire</span>
+    <span class="slide-folio">02 / 32</span>
+  </div>
+
+  <div style="display:grid; grid-template-columns: 5fr 7fr; gap: 5vw;">
+    <div>
+      <h2 class="title">Six chapitres.<br><em>Une décision.</em></h2>
+      <p class="lead">Du contexte business jusqu'à la prise de décision, en quinze minutes.</p>
+    </div>
+    <div style="display:flex; flex-direction:column;" class="stagger">
+      <div class="agenda-row">
+        <span class="agenda-num">01</span>
+        <div class="agenda-title">Le contexte business
+          <small>La question à laquelle nous répondons</small></div>
+        <span class="agenda-time">2 min</span>
+      </div>
+      <div class="agenda-row">
+        <span class="agenda-num">02</span>
+        <div class="agenda-title">Le dataset Olist
+          <small>Neuf tables interconnectées · 1 M de lignes géo</small></div>
+        <span class="agenda-time">2 min</span>
+      </div>
+      <div class="agenda-row">
+        <span class="agenda-num">03</span>
+        <div class="agenda-title">Pipeline de traitement
+          <small>Du CSV brut à la master table</small></div>
+        <span class="agenda-time">1 min</span>
+      </div>
+      <div class="agenda-row">
+        <span class="agenda-num">04</span>
+        <div class="agenda-title">Indicateurs clés
+          <small>Onze métriques qui résument tout</small></div>
+        <span class="agenda-time">2 min</span>
+      </div>
+      <div class="agenda-row">
+        <span class="agenda-num">05</span>
+        <div class="agenda-title">Analyses métier
+          <small>Satisfaction · Logistique · Vendeurs · Géographie</small></div>
+        <span class="agenda-time">6 min</span>
+      </div>
+      <div class="agenda-row">
+        <span class="agenda-num">06</span>
+        <div class="agenda-title">Recommandations
+          <small>Dix actions · Cinq KPIs mensuels</small></div>
+        <span class="agenda-time">2 min</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>Sommaire</span>
+    <em>15 minutes — la première décision peut tomber dans dix.</em>
+    <span>02 / 32</span>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 03 — CONTEXTE / QUESTION DE DIRECTION
+     ===================================================================== -->
+<section class="slide" id="s3">
+  <div class="slide-head">
+    <span class="slide-section">01 · Contexte</span>
+    <span class="slide-folio">03 / 32</span>
+  </div>
+
+  <div style="display:flex; flex-direction:column; justify-content:center; flex:1; padding: 4vh 0;">
+    <div class="pull-quote stagger">
+      <p class="pull-quote-text">
+        Si nous étions <em>responsables</em> de cette marketplace,<br>
+        quelles décisions prendrions-nous pour <em>augmenter la satisfaction client</em><br>
+        et améliorer la performance globale ?
+      </p>
+      <div class="pull-quote-attr">— Mandat Comité Exécutif · 2026</div>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap: 2vw; border-top: 1px solid var(--line); padding-top: 2.5vh;" class="stagger">
+    <div>
+      <div class="smallcaps">Levier 1</div>
+      <div style="font-family: var(--f-display); font-size: 1.3rem; font-weight: 500; margin-top: 0.4rem;">Satisfaction</div>
+    </div>
+    <div>
+      <div class="smallcaps">Levier 2</div>
+      <div style="font-family: var(--f-display); font-size: 1.3rem; font-weight: 500; margin-top: 0.4rem;">Délais</div>
+    </div>
+    <div>
+      <div class="smallcaps">Levier 3</div>
+      <div style="font-family: var(--f-display); font-size: 1.3rem; font-weight: 500; margin-top: 0.4rem;">Vendeurs</div>
+    </div>
+    <div>
+      <div class="smallcaps">Levier 4</div>
+      <div style="font-family: var(--f-display); font-size: 1.3rem; font-weight: 500; margin-top: 0.4rem;">Catégories</div>
+    </div>
+    <div>
+      <div class="smallcaps">Levier 5</div>
+      <div style="font-family: var(--f-display); font-size: 1.3rem; font-weight: 500; margin-top: 0.4rem;">Qualité</div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>01 · Contexte</span>
+    <em>La question est simple. La réponse, structurée.</em>
+    <span>03 / 32</span>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 04 — DATASET / ERD
+     ===================================================================== -->
+<section class="slide" id="s4">
+  <div class="slide-head">
+    <span class="slide-section">02 · Dataset</span>
+    <span class="slide-folio">04 / 32</span>
+  </div>
+
+  <h2 class="title">Neuf tables. <em>Un million</em> de lignes géo.</h2>
+  <p class="lead">Source : Brazilian E-Commerce Public Dataset by Olist (Kaggle).</p>
+
+  <div class="grid g-4" style="margin: 2vh 0 4vh;">
+    <div>
+      <div class="smallcaps">Commandes</div>
+      <div class="bignum" style="font-size: clamp(2.5rem, 4.5vw, 4rem); margin-top: 0.4rem;">99 441</div>
+    </div>
+    <div>
+      <div class="smallcaps">Vendeurs</div>
+      <div class="bignum" style="font-size: clamp(2.5rem, 4.5vw, 4rem); margin-top: 0.4rem;">3 095</div>
+    </div>
+    <div>
+      <div class="smallcaps">Clients</div>
+      <div class="bignum" style="font-size: clamp(2.5rem, 4.5vw, 4rem); margin-top: 0.4rem;">96 096</div>
+    </div>
+    <div>
+      <div class="smallcaps">Lignes jointes</div>
+      <div class="bignum" style="font-size: clamp(2.5rem, 4.5vw, 4rem); margin-top: 0.4rem; color: var(--terra);">113 425</div>
+    </div>
+  </div>
+
+  <div class="g-2-asym grid" style="flex:1;">
+    <div>
+      <div class="smallcaps" style="margin-bottom: 1rem;">Tables sources</div>
+      <table class="editorial-table">
+        <thead><tr><th>Table</th><th style="text-align:right;">Lignes</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code style="font-family:var(--f-mono);">orders</code></td><td class="num" style="text-align:right;">99 441</td><td>commandes</td></tr>
+          <tr><td><code style="font-family:var(--f-mono);">order_items</code></td><td class="num" style="text-align:right;">112 650</td><td>lignes par commande</td></tr>
+          <tr><td><code style="font-family:var(--f-mono);">customers</code></td><td class="num" style="text-align:right;">99 441</td><td>clients</td></tr>
+          <tr><td><code style="font-family:var(--f-mono);">products</code></td><td class="num" style="text-align:right;">32 951</td><td>produits</td></tr>
+          <tr><td><code style="font-family:var(--f-mono);">sellers</code></td><td class="num" style="text-align:right;">3 095</td><td>vendeurs</td></tr>
+          <tr><td><code style="font-family:var(--f-mono);">payments</code></td><td class="num" style="text-align:right;">103 886</td><td>paiements</td></tr>
+          <tr><td><code style="font-family:var(--f-mono);">reviews</code></td><td class="num" style="text-align:right;">99 224</td><td>avis clients</td></tr>
+          <tr><td><code style="font-family:var(--f-mono);">geolocation</code></td><td class="num" style="text-align:right;">1 000 163</td><td>points lat/lng</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="figure-block">
+      <img src="figures/erd_schema.png" alt="Schéma ERD Olist">
+      <div class="fig-caption">Figure 1 — Schéma entité-relation. <code>orders</code> en table centrale.</div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>02 · Dataset</span>
+    <em>Couverture des jointures : ≥ 99,2 %.</em>
+    <span>04 / 32</span>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 05 — PIPELINE
+     ===================================================================== -->
+<section class="slide" id="s5">
+  <div class="slide-head">
+    <span class="slide-section">03 · Pipeline</span>
+    <span class="slide-folio">05 / 32</span>
+  </div>
+
+  <h2 class="title">Du <em>CSV brut</em> à la décision.</h2>
+  <p class="lead">Six étapes reproductibles, douze tests automatisés.</p>
+
+  <div class="pipeline stagger">
+    <div class="pipe-step active">
+      <div class="pipe-num">01</div>
+      <div class="pipe-title">CSV brut</div>
+      <div class="pipe-desc">Neuf fichiers sources Kaggle, ≈ 50 MB.</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">02</div>
+      <div class="pipe-title">Audit</div>
+      <div class="pipe-desc">Manquants, doublons, dates, incohérences.</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">03</div>
+      <div class="pipe-title">Nettoyage</div>
+      <div class="pipe-desc">Géolocation : 1 000 163 → 19 015 médianes par zip.</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">04</div>
+      <div class="pipe-title">Jointures</div>
+      <div class="pipe-desc">Sept <code style="font-family:var(--f-mono);font-size:.85em;">LEFT JOIN</code> séquentielles vérifiées.</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">05</div>
+      <div class="pipe-title">Indicateurs</div>
+      <div class="pipe-desc">Neuf colonnes dérivées + score vendeur.</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">06</div>
+      <div class="pipe-title">Master table</div>
+      <div class="pipe-desc"><span class="num">113 425 × 37</span>. Tests passants.</div>
+    </div>
+  </div>
+
+  <div style="margin-top: auto; display:grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr auto; gap: 2vw; align-items: end; border-top: 1px solid var(--line); padding-top: 2.5vh;" class="stagger">
+    <div>
+      <div class="bignum sage" style="font-size:2.4rem;">100,0%</div>
+      <div class="smallcaps" style="margin-top:.3rem;">customer_id</div>
+    </div>
+    <div>
+      <div class="bignum sage" style="font-size:2.4rem;">99,3%</div>
+      <div class="smallcaps" style="margin-top:.3rem;">product_id</div>
+    </div>
+    <div>
+      <div class="bignum sage" style="font-size:2.4rem;">99,3%</div>
+      <div class="smallcaps" style="margin-top:.3rem;">seller_id</div>
+    </div>
+    <div>
+      <div class="bignum sage" style="font-size:2.4rem;">100,0%</div>
+      <div class="smallcaps" style="margin-top:.3rem;">payments</div>
+    </div>
+    <div>
+      <div class="bignum sage" style="font-size:2.4rem;">99,2%</div>
+      <div class="smallcaps" style="margin-top:.3rem;">reviews</div>
+    </div>
+    <div style="background:var(--sage); color:var(--cream); padding: .8rem 1.4rem; font-family: var(--f-mono); font-size: .85rem; letter-spacing: .15em; text-transform: uppercase;">
+      12 / 12 tests
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>03 · Pipeline</span>
+    <em>Toutes les couvertures de jointure au-dessus de 99 %.</em>
+    <span>05 / 32</span>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 06 — KPI DASHBOARD
+     ===================================================================== -->
+<section class="slide" id="s6">
+  <div class="slide-head">
+    <span class="slide-section">04 · Indicateurs</span>
+    <span class="slide-folio">06 / 32</span>
+  </div>
+
+  <h2 class="title">Onze chiffres pour <em>tout</em> dire.</h2>
+  <p class="lead">Vue panoramique de l'activité Olist sur vingt-cinq mois.</p>
+
+  <div class="kpi-grid stagger" style="margin-top: 2vh;">
+    <div class="kpi-cell"><div class="kpi-id">01</div>
+      <div class="smallcaps">Chiffre d'affaires</div>
+      <div class="kpi-num">13,6 <span style="font-size:.5em;">M</span></div>
+      <div class="kpi-unit">BRL</div>
+      <div class="kpi-label">Sur 25 mois (Sep 2016 — Oct 2018)</div>
+    </div>
+    <div class="kpi-cell"><div class="kpi-id">02</div>
+      <div class="smallcaps">Commandes</div>
+      <div class="kpi-num">99 441</div>
+      <div class="kpi-unit">uniques</div>
+      <div class="kpi-label">113 425 lignes après jointure (par item)</div>
+    </div>
+    <div class="kpi-cell"><div class="kpi-id">03</div>
+      <div class="smallcaps">Panier moyen</div>
+      <div class="kpi-num">136,68</div>
+      <div class="kpi-unit">BRL · prix produit seul</div>
+      <div class="kpi-label">159,33 BRL avec frais de livraison</div>
+    </div>
+    <div class="kpi-cell"><div class="kpi-id">04</div>
+      <div class="smallcaps">Note moyenne</div>
+      <div class="kpi-num">4,02</div>
+      <div class="kpi-unit">/ 5</div>
+      <div class="kpi-label">Médiane ≥ 5 sur les commandes à l'heure</div>
+    </div>
+    <div class="kpi-cell alert"><div class="kpi-id">05</div>
+      <div class="smallcaps">Taux de retard</div>
+      <div class="kpi-num alert">6,4%</div>
+      <div class="kpi-unit">commandes livrées en retard</div>
+      <div class="kpi-label">Mais jusqu'à 20 % dans certains états</div>
+    </div>
+    <div class="kpi-cell"><div class="kpi-id">06</div>
+      <div class="smallcaps">Délai moyen</div>
+      <div class="kpi-num">12,0</div>
+      <div class="kpi-unit">jours</div>
+      <div class="kpi-label">Médiane 9 j · P95 ≈ 30 j</div>
+    </div>
+    <div class="kpi-cell alert"><div class="kpi-id">07</div>
+      <div class="smallcaps">Notes faibles</div>
+      <div class="kpi-num alert">16,3%</div>
+      <div class="kpi-unit">notes ≤ 2 / 5</div>
+      <div class="kpi-label">Un client sur six est mécontent</div>
+    </div>
+    <div class="kpi-cell"><div class="kpi-id">08</div>
+      <div class="smallcaps">Vendeurs actifs</div>
+      <div class="kpi-num">3 095</div>
+      <div class="kpi-unit">avec ≥ 1 vente</div>
+      <div class="kpi-label">≈ 750 avec ≥ 10 commandes</div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>04 · Indicateurs</span>
+    <em>Une note saine cache un client mécontent sur six.</em>
+    <span>06 / 32</span>
+  </div>
+</section>
+
+<!-- =====================================================================
+     NEW SLIDE — ÉVOLUTION MENSUELLE
+     ===================================================================== -->
+
+
+<!-- ===== GENERATED SOLO SLIDE — 07a ===== -->
+<section class="slide" id="s7">
+  <div class="slide-head">
+    <span class="slide-section">04 · Indicateurs · Évolution temporelle</span>
+    <span class="slide-folio">07 / 32</span>
+  </div>
+
+  <h2 class="title">Croissance et <em>saisonnalité</em>.</h2>
+  <p class="lead">Le chiffre d'affaires mensuel sur 25 mois — un pic Black Friday marqué.</p>
+
+  <div class="fig-solo stagger" style="margin-top: 1vh;">
+    <div>
+      <div class="smallcaps" style="color: var(--terra);">Chiffre d'affaires mensuel</div>
+      <div class="figure-block" style="margin-top: .5rem;">
+        <img src="figures/viz01_ca_mensuel.png" alt="Chiffre d'affaires mensuel">
+        <div class="fig-caption">Figure 01 — CA agrégé par mois (BRL).</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center;">
+      <div class="fig-explain">
+        <h4>Ce qu'on voit</h4>
+        <p>Tendance ascendante claire sur 2017. <strong>Pic majeur en novembre 2017</strong> (Black Friday) à ~1,2 M BRL.</p>
+        <h4>Ce que ça signifie</h4>
+        <p>La marketplace est en <strong>croissance structurelle</strong> avec une saisonnalité Q4. Le pic représente près de <strong>10 % du CA annuel</strong>.</p>
+        <h4>L'action</h4>
+        <p>Anticiper la capacité logistique 2 mois avant Black Friday pour absorber le pic.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>04 · Indicateurs</span>
+    <em>Croissance solide, pic Black Friday, fin de collecte Oct 2018.</em>
+    <span>07 / 32</span>
+  </div>
+</section>
+
+
+<!-- ===== GENERATED SOLO SLIDE — 07b ===== -->
+<section class="slide" id="s8">
+  <div class="slide-head">
+    <span class="slide-section">04 · Indicateurs · Distribution</span>
+    <span class="slide-folio">08 / 32</span>
+  </div>
+
+  <h2 class="title">Le panier <em>typique</em> n'est pas le panier moyen.</h2>
+  <p class="lead">Distribution asymétrique : médiane à 100 BRL, moyenne tirée par les queues hautes.</p>
+
+  <div class="fig-solo stagger" style="margin-top: 1vh;">
+    <div>
+      <div class="smallcaps" style="color: var(--terra);">Distribution des montants</div>
+      <div class="figure-block" style="margin-top: .5rem;">
+        <img src="figures/viz05_distribution_montants.png" alt="Distribution des montants">
+        <div class="fig-caption">Figure 05 — Histogramme + KDE avec médiane et moyenne annotées.</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center;">
+      <div class="fig-explain">
+        <h4>Ce qu'on voit</h4>
+        <p>Distribution <strong>fortement asymétrique à droite</strong>. Médiane <span class="num">~100 BRL</span> · moyenne <span class="num">~159 BRL</span>.</p>
+        <h4>Ce que ça signifie</h4>
+        <p>Quelques commandes &gt; 1 000 BRL font lever la moyenne. Le panier représentatif est <strong>~100 BRL</strong>, pas 159.</p>
+        <h4>L'action</h4>
+        <p>Communiquer la <strong>médiane</strong> dans les KPIs pilotage : moins biaisée pour suivre le panier réel.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>04 · Indicateurs</span>
+    <em>Médiane vs moyenne — toujours préférer la médiane.</em>
+    <span>08 / 32</span>
+  </div>
+</section>
+
+
+
+
+<!-- =====================================================================
+     SLIDE 07 — IMPACT RETARD
+     ===================================================================== -->
+<section class="slide" id="s9">
+  <div class="slide-head">
+    <span class="slide-section">05 · Analyses · A — Satisfaction</span>
+    <span class="slide-folio">09 / 32</span>
+  </div>
+
+  <h2 class="title">Quand la livraison rate, la note <em>s'effondre</em>.</h2>
+  <p class="lead">Effet du retard sur la note client — statistiquement très robuste.</p>
+
+  <div class="g-2-asym grid" style="flex:1; align-items: center;">
+    <div class="stagger">
+      <div class="smallcaps" style="margin-bottom: 1rem;">L'effet magnitude</div>
+      <div class="bignum mega terra" style="line-height:.82; margin-bottom: 1rem;">−1,88</div>
+      <div style="font-family: var(--f-display); font-style: italic; font-size: 1.4rem; color: var(--ink-muted); margin-bottom: 3rem;">
+        point de note en cas de retard.
+      </div>
+
+      <div class="hr"></div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+        <div>
+          <div class="smallcaps" style="color: var(--sage);">À l'heure</div>
+          <div class="bignum sage" style="font-size: 2.5rem;">4,14<span style="font-size:.5em; color: var(--mute);"> / 5</span></div>
+        </div>
+        <div>
+          <div class="smallcaps" style="color: var(--alert);">En retard</div>
+          <div class="bignum alert" style="font-size: 2.5rem;">2,26<span style="font-size:.5em; color: var(--mute);"> / 5</span></div>
+        </div>
+      </div>
+
+      <div style="font-family: var(--f-mono); font-size: .82rem; letter-spacing: .12em; color: var(--mute);">
+        Test Mann-Whitney U &nbsp;·&nbsp; <strong style="color: var(--terra);">p &lt; 0,001</strong> &nbsp;·&nbsp; n = 96 472
+      </div>
+    </div>
+
+    <div class="figure-block">
+      <img src="figures/viz_a1_retard_vs_note.png" alt="Boxplot note vs retard">
+      <div class="fig-caption">Figure 2 — Distribution des notes selon le statut de livraison.</div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>05A · Satisfaction</span>
+    <em>Levier numéro un. Mécanique, mesurable, actionnable.</em>
+    <span>09 / 32</span>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 08 — DELAI VS FRAIS
+     ===================================================================== -->
+
+
+<!-- ===== GENERATED SOLO SLIDE — 09a ===== -->
+<section class="slide" id="s10">
+  <div class="slide-head">
+    <span class="slide-section">05 · Analyses · A — Satisfaction</span>
+    <span class="slide-folio">10 / 32</span>
+  </div>
+
+  <h2 class="title">Plus c'est long, <em>plus la note tombe</em>.</h2>
+  <p class="lead">L'effet du délai sur la note est continu, avec un décrochage franc à 14 jours.</p>
+
+  <div class="fig-solo stagger" style="margin-top: 1vh;">
+    <div>
+      <div class="smallcaps" style="color: var(--terra);">Délai de livraison vs note</div>
+      <div class="figure-block" style="margin-top: .5rem;">
+        <img src="figures/viz_a2_delai_vs_note.png" alt="Délai de livraison vs note">
+        <div class="fig-caption">Figure A2 — Note moyenne par bucket de délai, avec IC 95 %.</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center;">
+      <div class="fig-explain">
+        <h4>Ce qu'on voit</h4>
+        <p>Quatre buckets (0-7 · 7-14 · 14-21 · &gt; 21 j). La note décroît à chaque palier : <strong>4,3 → 4,1 → 3,8 → 3,3</strong>.</p>
+        <h4>Ce que ça signifie</h4>
+        <p>Effet <strong>continu et monotone</strong>. Chaque jour supplémentaire coûte des points. Seuil de bascule client ~ <strong>14 jours</strong>.</p>
+        <h4>L'action</h4>
+        <p>Cibler le P95 du délai (~30 j) en priorité. Le faire passer à 21 j ramène la note vers 4,0+.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>05A · Satisfaction</span>
+    <em>Variable 1 sur 2 — le délai est le levier principal.</em>
+    <span>10 / 32</span>
+  </div>
+</section>
+
+
+<!-- ===== GENERATED SOLO SLIDE — 09b ===== -->
+<section class="slide" id="s11">
+  <div class="slide-head">
+    <span class="slide-section">05 · Analyses · A — Satisfaction</span>
+    <span class="slide-folio">11 / 32</span>
+  </div>
+
+  <h2 class="title">Les frais <em>gênent</em>, mais ne sont pas décisifs.</h2>
+  <p class="lead">Effet statistiquement significatif mais magnitude faible — ce n'est pas le bon levier.</p>
+
+  <div class="fig-solo stagger" style="margin-top: 1vh;">
+    <div>
+      <div class="smallcaps" style="color: var(--terra);">Frais de livraison vs note</div>
+      <div class="figure-block" style="margin-top: .5rem;">
+        <img src="figures/viz_a3_frais_vs_note.png" alt="Frais de livraison vs note">
+        <div class="fig-caption">Figure A3 — Scatter freight × note avec régression et coefficient.</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center;">
+      <div class="fig-explain">
+        <h4>Ce qu'on voit</h4>
+        <p>Nuage <strong>très dispersé</strong>. Régression à pente faible. Spearman <span class="num">ρ = −0,11</span> · <span class="num">p &lt; 0,001</span>.</p>
+        <h4>Ce que ça signifie</h4>
+        <p>Significatif <strong>mais magnitude faible</strong>. Les frais élevés gênent, mais beaucoup de clients à frais haut donnent 5/5 quand la livraison est rapide.</p>
+        <h4>L'action</h4>
+        <p>Subventionner uniquement les catégories où freight &gt; P75 ET note &lt; moyenne. Ne pas en faire un chantier prioritaire.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>05A · Satisfaction</span>
+    <em>Variable 2 sur 2 — effet secondaire, pas la priorité.</em>
+    <span>11 / 32</span>
+  </div>
+</section>
+
+
+
+<!-- =====================================================================
+     SLIDE 09 — RETARD PAR ETAT
+     ===================================================================== -->
+<section class="slide" id="s12">
+  <div class="slide-head">
+    <span class="slide-section">05 · Analyses · B — Logistique</span>
+    <span class="slide-folio">12 / 32</span>
+  </div>
+
+  <h2 class="title">Une moyenne nationale qui <em>ment</em>.</h2>
+  <p class="lead">Le retard se concentre sur les états du Nord-Est, à 1 500 — 2 500 km des hubs.</p>
+
+  <div class="g-2-asym grid" style="flex:1; align-items: stretch;">
+    <div class="figure-block">
+      <img src="figures/viz_b2_retard_par_etat.png" alt="Retard par état">
+      <div class="fig-caption">Figure 3 — Taux de retard par état (filtre ≥ 50 commandes).</div>
+    </div>
+
+    <div class="stagger" style="display: flex; flex-direction: column;">
+      <div class="smallcaps" style="color: var(--alert);">Cinq états au-dessus du P75</div>
+      <div class="hr hr-terra" style="background: var(--alert); margin: .8rem 0 1.5rem; width: 60px;"></div>
+
+      <div style="flex:1; display: flex; flex-direction: column; gap: 0.6rem;">
+        <div style="display:grid; grid-template-columns: 50px 1fr auto; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--line);">
+          <span style="background: var(--alert); color: var(--cream); padding: .35rem .6rem; font-family: var(--f-mono); font-weight: 500; font-size: .9rem; text-align: center;">AL</span>
+          <span style="font-family: var(--f-display); font-weight: 500; font-size: 1.1rem; padding-left: 1rem;">Alagoas</span>
+          <span class="bignum alert" style="font-size: 1.7rem;">20,0%</span>
+        </div>
+        <div style="display:grid; grid-template-columns: 50px 1fr auto; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--line);">
+          <span style="background: var(--alert); color: var(--cream); padding: .35rem .6rem; font-family: var(--f-mono); font-weight: 500; font-size: .9rem; text-align: center;">MA</span>
+          <span style="font-family: var(--f-display); font-weight: 500; font-size: 1.1rem; padding-left: 1rem;">Maranhão</span>
+          <span class="bignum alert" style="font-size: 1.7rem;">17,3%</span>
+        </div>
+        <div style="display:grid; grid-template-columns: 50px 1fr auto; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--line);">
+          <span style="background: var(--terra); color: var(--cream); padding: .35rem .6rem; font-family: var(--f-mono); font-weight: 500; font-size: .9rem; text-align: center;">SE</span>
+          <span style="font-family: var(--f-display); font-weight: 500; font-size: 1.1rem; padding-left: 1rem;">Sergipe</span>
+          <span class="bignum terra" style="font-size: 1.7rem;">15,6%</span>
+        </div>
+        <div style="display:grid; grid-template-columns: 50px 1fr auto; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--line);">
+          <span style="background: var(--terra); color: var(--cream); padding: .35rem .6rem; font-family: var(--f-mono); font-weight: 500; font-size: .9rem; text-align: center;">PI</span>
+          <span style="font-family: var(--f-display); font-weight: 500; font-size: 1.1rem; padding-left: 1rem;">Piauí</span>
+          <span class="bignum terra" style="font-size: 1.7rem;">13,1%</span>
+        </div>
+        <div style="display:grid; grid-template-columns: 50px 1fr auto; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--line);">
+          <span style="background: var(--terra); color: var(--cream); padding: .35rem .6rem; font-family: var(--f-mono); font-weight: 500; font-size: .9rem; text-align: center;">CE</span>
+          <span style="font-family: var(--f-display); font-weight: 500; font-size: 1.1rem; padding-left: 1rem;">Ceará</span>
+          <span class="bignum terra" style="font-size: 1.7rem;">13,0%</span>
+        </div>
+      </div>
+
+      <div style="background: var(--ink); color: var(--cream); padding: 1.5rem; margin-top: 1.5rem;">
+        <div class="smallcaps" style="color: var(--sage-soft);">Moyenne nationale</div>
+        <div class="bignum" style="font-size: 3rem; color: var(--cream); margin-top: .3rem;">6,4%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>05B · Logistique</span>
+    <em>Le Nord-Est paie pour la moyenne nationale.</em>
+    <span>12 / 32</span>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 10 — DISTANCE + POIDS
+     ===================================================================== -->
+
+
+<!-- ===== GENERATED SOLO SLIDE — 11a ===== -->
+<section class="slide" id="s13">
+  <div class="slide-head">
+    <span class="slide-section">05 · Analyses · B — Logistique</span>
+    <span class="slide-folio">13 / 32</span>
+  </div>
+
+  <h2 class="title">La <em>distance</em> double le délai.</h2>
+  <p class="lead">Au-delà de 500 km, le retard et le délai explosent — dépendance forte à un hub unique.</p>
+
+  <div class="fig-solo stagger" style="margin-top: 1vh;">
+    <div>
+      <div class="smallcaps" style="color: var(--terra);">Distance vendeur — client</div>
+      <div class="figure-block" style="margin-top: .5rem;">
+        <img src="figures/viz_b3_distance_vs_retard.png" alt="Distance vendeur — client">
+        <div class="fig-caption">Figure B3 — Taux de retard et délai moyen par bucket de distance haversine.</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center;">
+      <div class="fig-explain">
+        <h4>Ce qu'on voit</h4>
+        <p>Trois buckets (<span class="num">0-100</span> · <span class="num">100-500</span> · <span class="num">&gt; 500 km</span>). Délai moyen : <strong>7 j → 12 j → 16 j</strong>.</p>
+        <h4>Ce que ça signifie</h4>
+        <p>Au-delà de 500 km, le délai <strong>plus que double</strong>. Signature d'une logistique inter-états dépendante d'un seul hub (São Paulo).</p>
+        <h4>L'action</h4>
+        <p>Ouvrir des <strong>mini-hubs régionaux</strong> à Recife et Belo Horizonte. Mettre en avant les vendeurs locaux.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>05B · Logistique</span>
+    <em>1 sur 2 — la géographie pénalise le service.</em>
+    <span>13 / 32</span>
+  </div>
+</section>
+
+
+<!-- ===== GENERATED SOLO SLIDE — 11b ===== -->
+<section class="slide" id="s14">
+  <div class="slide-head">
+    <span class="slide-section">05 · Analyses · B — Logistique</span>
+    <span class="slide-folio">14 / 32</span>
+  </div>
+
+  <h2 class="title">Les produits <em>lourds</em> sont imprévisibles.</h2>
+  <p class="lead">Au-delà de 5 kg, le délai monte ET la variance explose — transporteurs spécialisés mal contrôlés.</p>
+
+  <div class="fig-solo stagger" style="margin-top: 1vh;">
+    <div>
+      <div class="smallcaps" style="color: var(--terra);">Poids produit</div>
+      <div class="figure-block" style="margin-top: .5rem;">
+        <img src="figures/viz_b4_poids_vs_delai.png" alt="Poids produit">
+        <div class="fig-caption">Figure B4 — Boxplot du délai par bucket de poids (léger · moyen · lourd).</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center;">
+      <div class="fig-explain">
+        <h4>Ce qu'on voit</h4>
+        <p>Médiane du délai : <strong>léger 10 j → moyen 12 j → lourd 14 j</strong>. La <strong>dispersion explose</strong> sur le segment lourd.</p>
+        <h4>Ce que ça signifie</h4>
+        <p>Les produits lourds ne sont pas seulement plus lents, ils sont <strong>plus imprévisibles</strong>. Touche les meubles et l'électroménager.</p>
+        <h4>L'action</h4>
+        <p>Renégocier les contrats transporteurs lourds. Imposer un <strong>tracking jour-par-jour</strong> obligatoire sur les commandes &gt; 5 kg.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>05B · Logistique</span>
+    <em>2 sur 2 — la masse cumule avec la distance. Point noir absolu.</em>
+    <span>14 / 32</span>
+  </div>
+</section>
+
+
+
+<!-- =====================================================================
+     SLIDE 11 — C1 · TOP VENDEURS PAR CA
+     ===================================================================== -->
+<section class="slide" id="s15">
+  <div class="slide-head">
+    <span class="slide-section">05 · Vendeurs · C1</span>
+    <span class="slide-folio">15 / 32</span>
+  </div>
+
+  <h2 class="title">Qui génère le plus de <em>CA</em> ?</h2>
+  <p class="lead">Top 20 des vendeurs — colorés par note moyenne.</p>
+
+  <div class="g-2-asym grid" style="flex:1; align-items: stretch;">
+    <div class="figure-block">
+      <img src="figures/viz_c1_top_vendeurs_ca.png" alt="Top 20 vendeurs CA">
+      <div class="fig-caption">Figure C1 — Barplot top 20. Coloration : vert ≥ 4,2 · bleu 3,5-4,2 · orange 3,0-3,5 · rouge &lt; 3,0.</div>
+    </div>
+
+    <div class="stagger">
+      <div class="smallcaps" style="color: var(--terra);">À retenir</div>
+      <div class="hr hr-terra" style="margin: .8rem 0 1.5rem; width: 60px;"></div>
+
+      <p style="font-size: 1.05rem; line-height: 1.5; margin-bottom: 2rem;">
+        Le top 20 capte une part significative du CA marketplace.
+        <strong>Certains gros vendeurs ont une note &lt; 3,5</strong> —
+        ils deviennent des <em style="color: var(--terra);">cibles à fort impact</em> pour la matrice de surveillance.
+      </p>
+
+      <div class="hr"></div>
+
+      <div style="margin-top: 1.5rem;">
+        <div class="smallcaps">Total vendeurs actifs</div>
+        <div class="bignum" style="font-size: 3rem;">3 095</div>
+        <div style="font-family: var(--f-display); font-style: italic; color: var(--ink-muted); margin-top: .3rem;">
+          dont ~750 avec ≥ 10 commandes.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>05C · Vendeurs</span>
+    <em>Question 1 — La performance commerciale.</em>
+    <span>15 / 32</span>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 12 — C2 · VOLUME × SATISFACTION
+     ===================================================================== -->
+<section class="slide" id="s16">
+  <div class="slide-head">
+    <span class="slide-section">05 · Vendeurs · C2</span>
+    <span class="slide-folio">16 / 32</span>
+  </div>
+
+  <h2 class="title">Beaucoup de ventes, <em>note basse</em> ?</h2>
+  <p class="lead">Le bubble chart isole les vendeurs à fort impact négatif.</p>
+
+  <div class="g-2-asym grid" style="flex:1; align-items: stretch;">
+    <div class="figure-block">
+      <img src="figures/viz_c2_volume_vs_satisfaction.png" alt="Volume vs satisfaction">
+      <div class="fig-caption">Figure C2 — Volume (x, log) × note (y), taille = CA, couleur = retard. Annotations sur les cas critiques.</div>
+    </div>
+
+    <div class="stagger">
+      <div class="smallcaps" style="color: var(--terra);">Quatre profils visibles</div>
+      <div class="hr hr-terra" style="margin: .8rem 0 1.5rem; width: 60px;"></div>
+
+      <div style="display: flex; flex-direction: column; gap: .9rem;">
+        <div style="display: flex; align-items: baseline; gap: 1rem;">
+          <span style="width: 12px; height: 12px; background: var(--sage); border-radius: 50%; flex-shrink: 0;"></span>
+          <div><strong style="font-family: var(--f-display); font-weight: 500;">Champions</strong> <span style="color: var(--ink-muted); font-style: italic;">— fort CA, note haute</span></div>
+        </div>
+        <div style="display: flex; align-items: baseline; gap: 1rem;">
+          <span style="width: 12px; height: 12px; background: var(--ink); border-radius: 50%; flex-shrink: 0;"></span>
+          <div><strong style="font-family: var(--f-display); font-weight: 500;">Niches qualité</strong> <span style="color: var(--ink-muted); font-style: italic;">— faible CA, note haute</span></div>
+        </div>
+        <div style="display: flex; align-items: baseline; gap: 1rem;">
+          <span style="width: 12px; height: 12px; background: var(--terra); border-radius: 50%; flex-shrink: 0;"></span>
+          <div><strong style="font-family: var(--f-display); font-weight: 500;">Volume risqué</strong> <span style="color: var(--ink-muted); font-style: italic;">— fort CA, note basse</span></div>
+        </div>
+        <div style="display: flex; align-items: baseline; gap: 1rem;">
+          <span style="width: 12px; height: 12px; background: var(--alert); border-radius: 50%; flex-shrink: 0;"></span>
+          <div><strong style="font-family: var(--f-display); font-weight: 500;">Problématiques</strong> <span style="color: var(--ink-muted); font-style: italic;">— faible CA, note basse</span></div>
+        </div>
+      </div>
+
+      <div class="hr" style="margin-top: 2rem;"></div>
+
+      <p style="font-size: 1rem; line-height: 1.5; color: var(--ink-muted); font-style: italic; margin-top: 1.2rem;">
+        Les <em style="color: var(--terra); font-style: normal; font-weight: 600;">Volume risqué</em>
+        sont les plus dangereux — ils touchent beaucoup de clients avec une expérience dégradée.
+      </p>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>05C · Vendeurs</span>
+    <em>Question 2 — Le risque marque.</em>
+    <span>16 / 32</span>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 15 — C3 · TAUX DE RETARD ÉLEVÉ
+     ===================================================================== -->
+<section class="slide" id="s17">
+  <div class="slide-head">
+    <span class="slide-section">05 · Vendeurs · C3</span>
+    <span class="slide-folio">17 / 32</span>
+  </div>
+
+  <h2 class="title">Qui livre <em>en retard</em> ?</h2>
+  <p class="lead">Top 15 des vendeurs au pire taux de retard — bien au-delà de la moyenne nationale de 6,4 %.</p>
+
+  <div class="figure-block" style="flex:1; display: flex; flex-direction: column;">
+    <img src="figures/viz_c3_taux_retard_vendeurs.png" alt="Taux de retard vendeurs" style="flex:1; object-fit: contain;">
+    <div class="fig-caption">Figure C3 — Gauche : top 15 retard avec moyenne nationale. Droite : retard × note global (top 15 en rouge).</div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; margin-top: 2vh; border-top: 1px solid var(--line); padding-top: 1.5vh;" class="stagger">
+    <div>
+      <div class="smallcaps" style="color: var(--alert);">Retard &gt; 30 %</div>
+      <div class="bignum alert" style="font-size: 2.4rem;">~ 15</div>
+      <div style="font-family: var(--f-display); font-style: italic; color: var(--ink-muted); font-size: .9rem;">vendeurs avec ≥ 30 commandes</div>
+    </div>
+    <div>
+      <div class="smallcaps" style="color: var(--terra);">Retard &gt; 20 %</div>
+      <div class="bignum terra" style="font-size: 2.4rem;">~ 40</div>
+      <div style="font-family: var(--f-display); font-style: italic; color: var(--ink-muted); font-size: .9rem;">vendeurs concernés</div>
+    </div>
+    <div>
+      <div class="smallcaps">Moyenne nationale</div>
+      <div class="bignum sage" style="font-size: 2.4rem;">6,4 %</div>
+      <div style="font-family: var(--f-display); font-style: italic; color: var(--ink-muted); font-size: .9rem;">référence basse</div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>05C · Vendeurs</span>
+    <em>Question 3 — Le risque opérationnel.</em>
+    <span>17 / 32</span>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 16 — C4 · MATRICE DE SURVEILLANCE
+     ===================================================================== -->
+<section class="slide" id="s18">
+  <div class="slide-head">
+    <span class="slide-section">05 · Vendeurs · C4</span>
+    <span class="slide-folio">18 / 32</span>
+  </div>
+
+  <h2 class="title">Une short-list de <em>trente</em> cas.</h2>
+  <p class="lead">Trois critères en union — la matrice opérationnelle pour la direction.</p>
+
+  <div class="g-2 grid" style="flex:1; align-items: stretch;">
+    <div class="figure-block">
+      <img src="figures/viz_c4_matrice_surveillance.png" alt="Matrice surveillance">
+      <div class="fig-caption">Figure C4 — Scatter CA × note. Rouge : critère A · Orange : B · Violet : C · Gris : autres.</div>
+    </div>
+
+    <div class="stagger">
+      <div style="margin-bottom: 2rem;">
+        <div class="smallcaps">Vendeurs à surveiller</div>
+        <div class="bignum mega terra" style="line-height:.85; margin: .5rem 0;">~30</div>
+        <div style="font-family: var(--f-display); font-style: italic; color: var(--ink-muted);">
+          sur 3 095 actifs · soit <strong style="color: var(--terra);">0,97 %</strong>.
+        </div>
+      </div>
+
+      <div class="smallcaps" style="color: var(--terra);">Trois critères · union</div>
+      <div class="hr hr-terra" style="margin: .8rem 0 1.2rem; width: 60px;"></div>
+
+      <div style="display: grid; grid-template-columns: 40px 1fr; gap: 1rem; align-items: baseline; padding: .8rem 0; border-bottom: 1px solid var(--line-soft);">
+        <div style="background: var(--alert); color: var(--cream); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-family: var(--f-display); font-weight: 500;">A</div>
+        <div style="font-family: var(--f-display); font-size: 1.05rem;">Note &lt; <span class="num">3,0</span> · ≥ 30 cmd</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 40px 1fr; gap: 1rem; align-items: baseline; padding: .8rem 0; border-bottom: 1px solid var(--line-soft);">
+        <div style="background: var(--terra); color: var(--cream); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-family: var(--f-display); font-weight: 500;">B</div>
+        <div style="font-family: var(--f-display); font-size: 1.05rem;">Retard &gt; <span class="num">30 %</span> · ≥ 30 cmd</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 40px 1fr; gap: 1rem; align-items: baseline; padding: .8rem 0; border-bottom: 1px solid var(--line-soft);">
+        <div style="background: var(--secondary, #7C3AED); color: var(--cream); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-family: var(--f-display); font-weight: 500; background: #7C3AED;">C</div>
+        <div style="font-family: var(--f-display); font-size: 1.05rem;">Top <span class="num">20 %</span> CA · note &lt; 3,5</div>
+      </div>
+
+      <div style="margin-top: 1.5rem; font-family: var(--f-mono); font-size: .82rem; color: var(--mute);">
+        <strong style="color: var(--terra);">Plan d'action</strong> · Audit 60 j → tutelle → suspension si KO
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>05C · Vendeurs</span>
+    <em>Question 4 — Trente cas, pas trois mille. La direction peut agir.</em>
+    <span>18 / 32</span>
+  </div>
+</section>
+
+<!-- =====================================================================
+     NEW SLIDE — TOP CONTRIBUTEURS CA
+     ===================================================================== -->
+
+
+<!-- ===== GENERATED SOLO SLIDE — 16a ===== -->
+<section class="slide" id="s19">
+  <div class="slide-head">
+    <span class="slide-section">05 · Top contributeurs</span>
+    <span class="slide-folio">19 / 32</span>
+  </div>
+
+  <h2 class="title">Top 15 catégories — <em>loi de Pareto</em> stricte.</h2>
+  <p class="lead">Cinq catégories captent 40 % du CA. La queue longue représente l'autre moitié.</p>
+
+  <div class="fig-solo stagger" style="margin-top: 1vh;">
+    <div>
+      <div class="smallcaps" style="color: var(--terra);">Top 15 catégories par CA</div>
+      <div class="figure-block" style="margin-top: .5rem;">
+        <img src="figures/viz03_top_categories_ca.png" alt="Top 15 catégories par CA">
+        <div class="fig-caption">Figure 03 — Barplot horizontal trié décroissant, valeurs annotées.</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center;">
+      <div class="fig-explain">
+        <h4>Ce qu'on voit</h4>
+        <p>Distribution Pareto. Top 5 : <em>health_beauty · watches_gifts · bed_bath_table · sports_leisure · computers_acc.</em> → <strong>40 % du CA</strong>.</p>
+        <h4>Ce que ça signifie</h4>
+        <p>Les actions doivent <strong>se concentrer sur le top 10</strong>. Une amélioration de 5 % sur ces catégories rapporte plus qu'une amélioration de 20 % sur la queue.</p>
+        <h4>L'action</h4>
+        <p>Coaching dédié des vendeurs du top 10. Suivi mensuel de la part de chaque catégorie dans le CA.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>05 · Top contributeurs</span>
+    <em>1 sur 2 — concentration par catégorie.</em>
+    <span>19 / 32</span>
+  </div>
+</section>
+
+
+<!-- ===== GENERATED SOLO SLIDE — 16b ===== -->
+<section class="slide" id="s20">
+  <div class="slide-head">
+    <span class="slide-section">05 · Top contributeurs</span>
+    <span class="slide-folio">20 / 32</span>
+  </div>
+
+  <h2 class="title">Top 10 états — <em>São Paulo</em> domine.</h2>
+  <p class="lead">Cinq états captent 73,9 % du CA. SP seul génère 38,3 %.</p>
+
+  <div class="fig-solo stagger" style="margin-top: 1vh;">
+    <div>
+      <div class="smallcaps" style="color: var(--terra);">Top 10 états par CA</div>
+      <div class="figure-block" style="margin-top: .5rem;">
+        <img src="figures/viz04_top_etats_ca.png" alt="Top 10 états par CA">
+        <div class="fig-caption">Figure 04 — Top 10 états avec part du CA total en %.</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center;">
+      <div class="fig-explain">
+        <h4>Ce qu'on voit</h4>
+        <p><strong>SP : 38,3 %</strong> à lui seul. RJ : 13,4 %. MG : 11,7 %. Top 5 = <strong>73,9 %</strong>. La queue (22 autres états) ne capte que 26 %.</p>
+        <h4>Ce que ça signifie</h4>
+        <p>Marketplace <strong>très centrée Sud-Est</strong>. Le Nord-Est est sous-pénétré — faiblesse mais opportunité.</p>
+        <h4>L'action</h4>
+        <p>Plan de développement régional 2026-2027. Ouvrir des micro-hubs à Recife et Salvador.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>05 · Top contributeurs</span>
+    <em>2 sur 2 — concentration par état. Plus extrême encore.</em>
+    <span>20 / 32</span>
+  </div>
+</section>
+
+
+
+
+<!-- =====================================================================
+     SLIDE 15 — CATEGORIES MATRIX
+     ===================================================================== -->
+
+
+<!-- ===== GENERATED SOLO SLIDE — 18a ===== -->
+<section class="slide" id="s21">
+  <div class="slide-head">
+    <span class="slide-section">05 · Analyses · D — Catégories</span>
+    <span class="slide-folio">21 / 32</span>
+  </div>
+
+  <h2 class="title">Quatre quadrants pour <em>piloter</em>.</h2>
+  <p class="lead">La matrice CA × note positionne les 73 catégories sur deux axes stratégiques.</p>
+
+  <div class="fig-solo stagger" style="margin-top: 1vh;">
+    <div>
+      <div class="smallcaps" style="color: var(--terra);">Matrice catégories</div>
+      <div class="figure-block" style="margin-top: .5rem;">
+        <img src="figures/viz_d1_matrice_categories.png" alt="Matrice catégories">
+        <div class="fig-caption">Figure D1 — CA total (log) × note moyenne. Taille = nb cmd, couleur = retard.</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center;">
+      <div class="fig-explain">
+        <h4>Comment lire</h4>
+        <p><strong>4 quadrants</strong> séparés par les médianes : <strong style="color:var(--sage);">Champions</strong> · Niches qualité · <strong style="color:var(--terra);">À surveiller</strong> · <strong style="color:var(--alert);">À améliorer</strong>.</p>
+        <h4>Top 5 champions</h4>
+        <p style="font-family: var(--f-mono); font-size: .8rem;">health_beauty · watches_gifts · bed_bath_table · sports_leisure · computers_acc.</p>
+        <h4>L'action</h4>
+        <p>Protéger les Champions. Développer les Niches. Surveiller les fort-CA-note-basse. Restructurer les à-améliorer.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>05D · Catégories</span>
+    <em>1 sur 2 — la vue stratégique pour piloter le mix.</em>
+    <span>21 / 32</span>
+  </div>
+</section>
+
+
+<!-- ===== GENERATED SOLO SLIDE — 18b ===== -->
+<section class="slide" id="s22">
+  <div class="slide-head">
+    <span class="slide-section">05 · Analyses · D — Catégories</span>
+    <span class="slide-folio">22 / 32</span>
+  </div>
+
+  <h2 class="title">Top 10 catégories aux <em>mauvaises notes</em>.</h2>
+  <p class="lead">Les meubles et fashion dominent — sans surprise, ce sont les plus volumineux.</p>
+
+  <div class="fig-solo stagger" style="margin-top: 1vh;">
+    <div>
+      <div class="smallcaps" style="color: var(--terra);">Top 10 — taux de notes faibles</div>
+      <div class="figure-block" style="margin-top: .5rem;">
+        <img src="figures/viz_a4_categories_mauvaises_notes.png" alt="Top 10 — taux de notes faibles">
+        <div class="fig-caption">Figure A4 — Catégories triées par taux notes ≤ 2. Ligne noire : moyenne nationale.</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center;">
+      <div class="fig-explain">
+        <h4>Ce qu'on voit</h4>
+        <p><strong>office_furniture</strong>, <strong>furniture_mattress</strong>, <strong>fashion_male_clothing</strong> dépassent <strong>25 % de notes faibles</strong> — double de la moyenne nationale (16,3 %).</p>
+        <h4>Lien avec la logistique</h4>
+        <p>Toutes <strong>volumineuses ou lourdes</strong>. La pénalité retard + frais cumule. Cohérent avec B3/B4.</p>
+        <h4>L'action</h4>
+        <p>Standardiser le packaging meubles, subventionner le freight, et imposer un contrôle qualité photo aux vendeurs concernés.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>05D · Catégories</span>
+    <em>2 sur 2 — les meubles concentrent les pénalités.</em>
+    <span>22 / 32</span>
+  </div>
+</section>
+
+
+
+<!-- =====================================================================
+     SLIDE 16 — GEOGRAPHIE
+     ===================================================================== -->
+
+
+<!-- ===== GENERATED SOLO SLIDE — 19a ===== -->
+<section class="slide" id="s23">
+  <div class="slide-head">
+    <span class="slide-section">05 · Analyses · E — Géographie</span>
+    <span class="slide-folio">23 / 32</span>
+  </div>
+
+  <h2 class="title"><em>São Paulo</em> est le hub d'envoi national.</h2>
+  <p class="lead">La heatmap des flux montre la dépendance structurelle à SP.</p>
+
+  <div class="fig-solo stagger" style="margin-top: 1vh;">
+    <div>
+      <div class="smallcaps" style="color: var(--terra);">Flux vendeur — client</div>
+      <div class="figure-block" style="margin-top: .5rem;">
+        <img src="figures/viz_e1_heatmap_geo.png" alt="Flux vendeur — client">
+        <div class="fig-caption">Figure E1 — Heatmap top 10 × top 10 états. Diagonale = intra-état.</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center;">
+      <div class="fig-explain">
+        <h4>Ce qu'on voit</h4>
+        <p>Colonne <strong>SP</strong> nettement plus sombre — São Paulo expédie vers tous les autres états. La diagonale (intra-état) est claire en dehors de SP.</p>
+        <h4>Ce que ça signifie</h4>
+        <p>Olist est <strong>structurellement dépendant de SP</strong> comme hub. Les autres états n'ont pas d'écosystème vendeur local suffisant.</p>
+        <h4>Test stat</h4>
+        <p>Intra-état &gt; Inter-état pour note <em>et</em> retard (Mann-Whitney <span class="num">p &lt; 0,001</span>).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>05E · Géographie</span>
+    <em>1 sur 2 — la polarisation du marché.</em>
+    <span>23 / 32</span>
+  </div>
+</section>
+
+
+<!-- ===== GENERATED SOLO SLIDE — 19b ===== -->
+<section class="slide" id="s24">
+  <div class="slide-head">
+    <span class="slide-section">05 · Analyses · E — Géographie</span>
+    <span class="slide-folio">24 / 32</span>
+  </div>
+
+  <h2 class="title"><em>BA et CE</em> sont rentables mais mal servis.</h2>
+  <p class="lead">Quadrant rouge : états à fort CA et taux de retard au-dessus du P75.</p>
+
+  <div class="fig-solo stagger" style="margin-top: 1vh;">
+    <div>
+      <div class="smallcaps" style="color: var(--terra);">États rentables vs retard</div>
+      <div class="figure-block" style="margin-top: .5rem;">
+        <img src="figures/viz_e2_etats_rentables_vs_retard.png" alt="États rentables vs retard">
+        <div class="fig-caption">Figure E2 — CA (log) × taux de retard. Quadrant rouge = au-dessus du P75 retard.</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center;">
+      <div class="fig-explain">
+        <h4>Ce qu'on voit</h4>
+        <p>SP/RJ/MG : bons élèves (haut CA, faible retard). <strong>BA/CE</strong> : rentables mais au-dessus du P75 retard — quadrant rouge à droite.</p>
+        <h4>Ce que ça signifie</h4>
+        <p>BA et CE génèrent du CA significatif mais Olist y livre mal. Ces clients partent vers les concurrents avec hubs régionaux.</p>
+        <h4>Concentration</h4>
+        <p><span class="num bignum" style="font-size: 1.5rem; color: var(--terra);">73,9 %</span> du CA sur 5 états · <mark><strong>38,3 %</strong> de SP seul</mark>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>05E · Géographie</span>
+    <em>2 sur 2 — l'urgence : ouvrir des hubs Nord-Est.</em>
+    <span>24 / 32</span>
+  </div>
+</section>
+
+
+
+<!-- =====================================================================
+     SLIDE 17 — TROIS PROBLEMES (DARK)
+     ===================================================================== -->
+<section class="slide dark" id="s25">
+  <div class="slide-head">
+    <span class="slide-section">06 · Synthèse</span>
+    <span class="slide-folio">25 / 32</span>
+  </div>
+
+  <h2 class="title" style="color: var(--cream);">Trois problèmes. <em style="color: var(--terra);">Trois plans.</em></h2>
+  <p class="lead" style="color: var(--sage-soft);">Tout le reste découle de ces trois leviers.</p>
+
+  <div class="g-3 grid stagger" style="flex:1; margin-top: 3vh;">
+    <div class="problem-card">
+      <div class="pn">01</div>
+      <div class="pt">Problème</div>
+      <div class="ph">Retards de livraison.</div>
+      <div class="pi">Fait</div>
+      <p>6,4 % global, jusqu'à 20 % au Nord-Est.</p>
+      <div class="pi">Impact</div>
+      <p>Note −1,88 point en cas de retard (p &lt; 0,001).</p>
+      <div class="pi">Levier</div>
+      <p style="opacity: 1; color: var(--terra-soft); font-style: italic;">SLA carriers + recalibrer ETA.</p>
+    </div>
+
+    <div class="problem-card">
+      <div class="pn">02</div>
+      <div class="pt">Problème</div>
+      <div class="ph">Hétérogénéité vendeurs.</div>
+      <div class="pi">Fait</div>
+      <p>~30 vendeurs sortent de la matrice de surveillance.</p>
+      <div class="pi">Impact</div>
+      <p>Part disproportionnée des avis négatifs.</p>
+      <div class="pi">Levier</div>
+      <p style="opacity: 1; color: var(--terra-soft); font-style: italic;">Surveillance + plan 60 jours.</p>
+    </div>
+
+    <div class="problem-card">
+      <div class="pn">03</div>
+      <div class="pt">Problème</div>
+      <div class="ph">Disparités géographiques.</div>
+      <div class="pi">Fait</div>
+      <p>73,9 % du CA sur 5 états du Sud-Est.</p>
+      <div class="pi">Impact</div>
+      <p>Inter-états ≠ intra-états (p &lt; 0,001).</p>
+      <div class="pi">Levier</div>
+      <p style="opacity: 1; color: var(--terra-soft); font-style: italic;">Hubs régionaux + vendeurs locaux.</p>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>06 · Synthèse</span>
+    <em>Si vous ne deviez retenir qu'une slide — c'est celle-ci.</em>
+    <span>25 / 32</span>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 18 — 10 RECOMMANDATIONS
+     ===================================================================== -->
+<section class="slide" id="s26">
+  <div class="slide-head">
+    <span class="slide-section">06 · Recommandations</span>
+    <span class="slide-folio">26 / 32</span>
+  </div>
+
+  <h2 class="title">Dix actions. <em>Trois priorités.</em></h2>
+  <p class="lead">Classées par rapport effet/coût — effets visibles dès le premier trimestre.</p>
+
+  <div class="g-3 grid stagger" style="flex:1; margin-top: 2vh;">
+    <div class="reco-col">
+      <div class="reco-head h">Priorité haute</div>
+      <div class="reco-item">
+        <span class="reco-num">01</span>
+        <div>
+          <div class="reco-title">SLA carriers</div>
+          <div class="reco-desc">États &gt; P75 retard</div>
+        </div>
+      </div>
+      <div class="reco-item">
+        <span class="reco-num">02</span>
+        <div>
+          <div class="reco-title">Surveillance vendeurs</div>
+          <div class="reco-desc">Plan 60 jours · ~30 cas</div>
+        </div>
+      </div>
+      <div class="reco-item">
+        <span class="reco-num">03</span>
+        <div>
+          <div class="reco-title">Recalibrer ETA</div>
+          <div class="reco-desc">Routes inter-états</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reco-col">
+      <div class="reco-head m">Priorité moyenne</div>
+      <div class="reco-item">
+        <span class="reco-num">04</span>
+        <div>
+          <div class="reco-title">Subvention freight</div>
+          <div class="reco-desc">Catégories P75 + note basse</div>
+        </div>
+      </div>
+      <div class="reco-item">
+        <span class="reco-num">05</span>
+        <div>
+          <div class="reco-title">Coaching vendeurs</div>
+          <div class="reco-desc">90 premiers jours</div>
+        </div>
+      </div>
+      <div class="reco-item">
+        <span class="reco-num">06</span>
+        <div>
+          <div class="reco-title">Mise en avant</div>
+          <div class="reco-desc">Catégories à développer</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reco-col">
+      <div class="reco-head b">Priorité basse</div>
+      <div class="reco-item">
+        <span class="reco-num">07</span>
+        <div>
+          <div class="reco-title">Packaging</div>
+          <div class="reco-desc">Standard produits lourds</div>
+        </div>
+      </div>
+      <div class="reco-item">
+        <span class="reco-num">08</span>
+        <div>
+          <div class="reco-title">Dashboard temps réel</div>
+          <div class="reco-desc">Retards par état</div>
+        </div>
+      </div>
+      <div class="reco-item">
+        <span class="reco-num">09</span>
+        <div>
+          <div class="reco-title">Enquête qualitative</div>
+          <div class="reco-desc">Notes 1-2 sans commentaire</div>
+        </div>
+      </div>
+      <div class="reco-item">
+        <span class="reco-num">10</span>
+        <div>
+          <div class="reco-title">Test A/B</div>
+          <div class="reco-desc">Prix livraison vs note</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>06 · Recommandations</span>
+    <em>Dix actions. Mesurables. Datées. Budgétables.</em>
+    <span>26 / 32</span>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 19 — KPI MENSUELS
+     ===================================================================== -->
+<section class="slide" id="s27">
+  <div class="slide-head">
+    <span class="slide-section">06 · Pilotage</span>
+    <span class="slide-folio">27 / 32</span>
+  </div>
+
+  <h2 class="title">Cinq indicateurs <em>mensuels</em>.</h2>
+  <p class="lead">Cibles, alertes et statut actuel — reporting direction mensuel, dashboard hebdo logistique.</p>
+
+  <table class="editorial-table" style="margin-top: 3vh; font-size: 1rem;">
+    <thead>
+      <tr>
+        <th style="width: 35%;">Indicateur</th>
+        <th style="width: 18%; text-align: center;">Cible</th>
+        <th style="width: 18%; text-align: center;">Alerte</th>
+        <th style="width: 14%; text-align: center;">Actuel</th>
+        <th>Statut</th>
+      </tr>
+    </thead>
+    <tbody class="stagger">
+      <tr>
+        <td><strong style="font-family: var(--f-display); font-size: 1.15rem;">Taux de retard</strong>
+          <div style="font-family: var(--f-display); font-style: italic; color: var(--ink-muted); font-size: .9rem;">Sous cible mais très hétérogène</div></td>
+        <td class="num" style="text-align: center; color: var(--sage); font-weight: 700;">&lt; 8 %</td>
+        <td class="num" style="text-align: center; color: var(--alert); font-weight: 700;">&gt; 12 %</td>
+        <td class="num" style="text-align: center; font-size: 1.1rem;">6,4 %</td>
+        <td><span class="pill pill-alert">À surveiller</span></td>
+      </tr>
+      <tr>
+        <td><strong style="font-family: var(--f-display); font-size: 1.15rem;">Note moyenne</strong>
+          <div style="font-family: var(--f-display); font-style: italic; color: var(--ink-muted); font-size: .9rem;">Proche du seuil d'alerte</div></td>
+        <td class="num" style="text-align: center; color: var(--sage); font-weight: 700;">≥ 4,2</td>
+        <td class="num" style="text-align: center; color: var(--alert); font-weight: 700;">&lt; 4,0</td>
+        <td class="num" style="text-align: center; font-size: 1.1rem;">4,02</td>
+        <td><span class="pill pill-terra">Vigilance</span></td>
+      </tr>
+      <tr>
+        <td><strong style="font-family: var(--f-display); font-size: 1.15rem;">% notes faibles</strong>
+          <div style="font-family: var(--f-display); font-style: italic; color: var(--ink-muted); font-size: .9rem;">Au-dessus du seuil d'alerte</div></td>
+        <td class="num" style="text-align: center; color: var(--sage); font-weight: 700;">&lt; 10 %</td>
+        <td class="num" style="text-align: center; color: var(--alert); font-weight: 700;">&gt; 15 %</td>
+        <td class="num" style="text-align: center; font-size: 1.1rem; color: var(--alert);">16,3 %</td>
+        <td><span class="pill pill-alert">Critique</span></td>
+      </tr>
+      <tr>
+        <td><strong style="font-family: var(--f-display); font-size: 1.15rem;">Délai moyen</strong>
+          <div style="font-family: var(--f-display); font-style: italic; color: var(--ink-muted); font-size: .9rem;">Zone orange</div></td>
+        <td class="num" style="text-align: center; color: var(--sage); font-weight: 700;">&lt; 10 j</td>
+        <td class="num" style="text-align: center; color: var(--alert); font-weight: 700;">&gt; 14 j</td>
+        <td class="num" style="text-align: center; font-size: 1.1rem;">12,0 j</td>
+        <td><span class="pill pill-terra">Vigilance</span></td>
+      </tr>
+      <tr>
+        <td><strong style="font-family: var(--f-display); font-size: 1.15rem;">Vendeurs surveillés</strong>
+          <div style="font-family: var(--f-display); font-style: italic; color: var(--ink-muted); font-size: .9rem;">Zone orange</div></td>
+        <td class="num" style="text-align: center; color: var(--sage); font-weight: 700;">&lt; 20</td>
+        <td class="num" style="text-align: center; color: var(--alert); font-weight: 700;">&gt; 40</td>
+        <td class="num" style="text-align: center; font-size: 1.1rem;">~30</td>
+        <td><span class="pill pill-terra">Vigilance</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="slide-foot">
+    <span>06 · Pilotage</span>
+    <em>Trois indicateurs en zone rouge ou orange. À ramener au vert en six mois.</em>
+    <span>27 / 32</span>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 20 — MEMO DIRECTION
+     ===================================================================== -->
+<section class="slide" id="s28">
+  <div class="slide-head">
+    <span class="slide-section">06 · Mémorandum</span>
+    <span class="slide-folio">28 / 32</span>
+  </div>
+
+  <div style="max-width: 56rem; margin: 0 auto; flex: 1;">
+    <dl class="memo-head">
+      <dt>À</dt><dd>Direction Olist</dd>
+      <dt>De</dt><dd>Équipe Data</dd>
+      <dt>Re</dt><dd>Plan d'amélioration satisfaction & performance globale</dd>
+      <dt>Date</dt><dd>Mai 2026</dd>
+    </dl>
+
+    <h2 class="title" style="font-size: 2.2rem; margin-bottom: 2.5rem;">Notre recommandation <em>en une page</em>.</h2>
+
+    <div class="memo-section">
+      <span class="smallcaps">Situation actuelle</span>
+      <p class="dropcap">
+        Audit de 99 441 commandes sur 25 mois. Note saine en surface (4,02 / 5) mais
+        <mark>16,3 % de notes faibles</mark>. Cause principale identifiée : retards de livraison
+        (effet −1,88 point sur la note, p &lt; 0,001). Disparités géographiques fortes,
+        jusqu'à 20 % de retard au Nord-Est.
+      </p>
+    </div>
+
+    <div class="memo-section">
+      <span class="smallcaps">Priorités d'action</span>
+      <p>
+        <strong>(1) Logistique</strong> — SLA carriers + recalibrage ETA inter-états.
+        <strong>(2) Vendeurs</strong> — surveillance des ~30 cas critiques sous 60 jours.
+        <strong>(3) Catégories</strong> — subvention freight et merchandising des produits d'appel.
+      </p>
+    </div>
+
+    <div class="memo-section">
+      <span class="smallcaps">Indicateurs de suivi</span>
+      <p>
+        Cinq KPIs mensuels avec seuils d'alerte. Reporting direction mensuel,
+        dashboard opérationnel hebdomadaire pour les équipes logistiques.
+      </p>
+    </div>
+
+    <div class="memo-section" style="border-top: 1px solid var(--line); padding-top: 1.5rem;">
+      <span class="smallcaps" style="color: var(--terra);">Effets attendus à six mois</span>
+      <p style="font-family: var(--f-display); font-style: italic; font-size: 1.25rem;">
+        Taux de retard &lt; 8 %. Note +0,2 à +0,3 point.
+        CA top 3 états (SP/RJ/MG, 73,9 % du CA) protégé.
+        ROI rapide attendu dès le premier trimestre.
+      </p>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>06 · Mémorandum</span>
+    <em>Trois leviers, mesurés, priorisés, mesurables.</em>
+    <span>28 / 32</span>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 21 — BONUS
+     ===================================================================== -->
+<section class="slide" id="s29">
+  <div class="slide-head">
+    <span class="slide-section">Éclairage · Bonus</span>
+    <span class="slide-folio">29 / 32</span>
+  </div>
+
+  <h2 class="title">Trois analyses <em>complémentaires</em>.</h2>
+  <p class="lead">RFM, modèle prédictif, paiements — elles confirment et enrichissent.</p>
+
+  <div class="g-3 grid stagger" style="flex:1; margin-top: 2vh;">
+    <div>
+      <div class="smallcaps" style="color: var(--terra);">RFM</div>
+      <div class="hr hr-terra" style="margin: .5rem 0 1rem; width: 40px;"></div>
+      <h3 class="section-title" style="margin-bottom: 1rem;">Segmentation clients</h3>
+      <div class="figure-block" style="padding: .8rem;">
+        <img src="figures/viz_bonus1_rfm.png" alt="RFM">
+      </div>
+      <p style="font-size: var(--fs-small); color: var(--ink-muted); margin-top: 1rem; line-height: 1.4;">
+        Cinq segments : Champions, Loyaux, À risque, Perdus, Nouveaux. Base d'un programme de rétention ciblé.
+      </p>
+    </div>
+
+    <div>
+      <div class="smallcaps">ML</div>
+      <div class="hr" style="margin: .5rem 0 1rem; width: 40px;"></div>
+      <h3 class="section-title" style="margin-bottom: 1rem;">Random Forest</h3>
+      <div class="figure-block" style="padding: .8rem;">
+        <img src="figures/viz_bonus2_feature_importance.png" alt="Feature importance">
+      </div>
+      <p style="font-size: var(--fs-small); color: var(--ink-muted); margin-top: 1rem; line-height: 1.4;">
+        Prédit les notes faibles. Variables dominantes : <em>délai</em>, <em>retard</em>, <em>freight</em>. Confirme le diagnostic logistique.
+      </p>
+    </div>
+
+    <div>
+      <div class="smallcaps" style="color: var(--sage);">Paiements</div>
+      <div class="hr" style="background: var(--sage); height: 2px; margin: .5rem 0 1rem; width: 40px;"></div>
+      <h3 class="section-title" style="margin-bottom: 1rem;">Modes et installments</h3>
+      <div class="figure-block" style="padding: .8rem;">
+        <img src="figures/viz_bonus4_paiements.png" alt="Paiements">
+      </div>
+      <p style="font-size: var(--fs-small); color: var(--ink-muted); margin-top: 1rem; line-height: 1.4;">
+        Carte de crédit dominante, boleto en alternative. Effet faible sur la note (Kruskal-Wallis significatif).
+      </p>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>Bonus</span>
+    <em>Le modèle confirme ce que la statistique avait déjà dit.</em>
+    <span>29 / 32</span>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 22 — LIMITES
+     ===================================================================== -->
+<section class="slide" id="s30">
+  <div class="slide-head">
+    <span class="slide-section">Honnêteté · Limites</span>
+    <span class="slide-folio">30 / 32</span>
+  </div>
+
+  <h2 class="title">Ce que les données <em>ne disent pas</em>.</h2>
+  <p class="lead">Six limites à connaître avant d'engager le plan d'action.</p>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5vw 4vw; flex: 1; margin-top: 2vh;" class="stagger">
+    <div style="padding-top: 1.5rem; border-top: 2px solid var(--terra);">
+      <div style="display: flex; gap: 1rem; align-items: baseline;">
+        <span class="num" style="font-family: var(--f-mono); color: var(--terra); font-size: 1.4rem; font-weight: 600;">01</span>
+        <div>
+          <div class="smallcaps">Période</div>
+          <p style="margin-top: .4rem;">Deux ans seulement. Décomposition saisonnière sous-dimensionnée.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding-top: 1.5rem; border-top: 2px solid var(--terra);">
+      <div style="display: flex; gap: 1rem; align-items: baseline;">
+        <span class="num" style="font-family: var(--f-mono); color: var(--terra); font-size: 1.4rem; font-weight: 600;">02</span>
+        <div>
+          <div class="smallcaps">Anonymisation</div>
+          <p style="margin-top: .4rem;">Pas de variable socio-démo client. Segments comportementaux uniquement.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding-top: 1.5rem; border-top: 2px solid var(--terra);">
+      <div style="display: flex; gap: 1rem; align-items: baseline;">
+        <span class="num" style="font-family: var(--f-mono); color: var(--terra); font-size: 1.4rem; font-weight: 600;">03</span>
+        <div>
+          <div class="smallcaps">Causalité</div>
+          <p style="margin-top: .4rem;">Effet retard très robuste, mais qualité produit et gestion litige cachés.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding-top: 1.5rem; border-top: 2px solid var(--terra);">
+      <div style="display: flex; gap: 1rem; align-items: baseline;">
+        <span class="num" style="font-family: var(--f-mono); color: var(--terra); font-size: 1.4rem; font-weight: 600;">04</span>
+        <div>
+          <div class="smallcaps">Géolocalisation</div>
+          <p style="margin-top: .4rem;">Médianes par zip prefix (5 chiffres). Précision quartier, pas adresse.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding-top: 1.5rem; border-top: 2px solid var(--terra);">
+      <div style="display: flex; gap: 1rem; align-items: baseline;">
+        <span class="num" style="font-family: var(--f-mono); color: var(--terra); font-size: 1.4rem; font-weight: 600;">05</span>
+        <div>
+          <div class="smallcaps">Modèle ML</div>
+          <p style="margin-top: .4rem;">Random Forest non tuné. Validation directionnelle uniquement.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding-top: 1.5rem; border-top: 2px solid var(--terra);">
+      <div style="display: flex; gap: 1rem; align-items: baseline;">
+        <span class="num" style="font-family: var(--f-mono); color: var(--terra); font-size: 1.4rem; font-weight: 600;">06</span>
+        <div>
+          <div class="smallcaps">Spécificité</div>
+          <p style="margin-top: .4rem;">Données Brésil. Généralisation à d'autres marketplaces avec prudence.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>Limites</span>
+    <em>L'analyse n'est pas une prophétie. Elle est une carte.</em>
+    <span>30 / 32</span>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 23 — CONCLUSION (DARK)
+     ===================================================================== -->
+<section class="slide dark" id="s31">
+  <div class="slide-head">
+    <span class="slide-section" style="color: var(--terra);">Réponse · Direction Olist</span>
+    <span class="slide-folio">31 / 32</span>
+  </div>
+
+  <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+    <div class="stagger">
+      <h1 class="display" style="color: var(--cream); font-size: clamp(3rem, 7vw, 5.5rem); line-height: .95; margin-bottom: 4vh;">
+        Notre recommandation<br>
+        <em style="color: var(--terra);">stratégique.</em>
+      </h1>
+    </div>
+
+    <div class="g-3 grid stagger" style="margin-bottom: 6vh;">
+      <div style="background: var(--ink-soft); padding: 2rem; border-top: 2px solid var(--terra);">
+        <div class="bignum terra" style="font-size: 2.5rem; font-family: var(--f-mono); line-height: 1;">01</div>
+        <div class="smallcaps" style="margin-top: 1rem; color: var(--sage-soft);">Logistique</div>
+        <p style="color: var(--cream); margin-top: .8rem; line-height: 1.4;">
+          Renégocier les SLA carriers sur états &gt; P75. Recalibrer le moteur ETA inter-états.
+        </p>
+      </div>
+      <div style="background: var(--ink-soft); padding: 2rem; border-top: 2px solid var(--terra);">
+        <div class="bignum terra" style="font-size: 2.5rem; font-family: var(--f-mono); line-height: 1;">02</div>
+        <div class="smallcaps" style="margin-top: 1rem; color: var(--sage-soft);">Vendeurs</div>
+        <p style="color: var(--cream); margin-top: .8rem; line-height: 1.4;">
+          Matrice de surveillance, plan 60 jours, suspension si non-conformité.
+        </p>
+      </div>
+      <div style="background: var(--ink-soft); padding: 2rem; border-top: 2px solid var(--terra);">
+        <div class="bignum terra" style="font-size: 2.5rem; font-family: var(--f-mono); line-height: 1;">03</div>
+        <div class="smallcaps" style="margin-top: 1rem; color: var(--sage-soft);">Catégories</div>
+        <p style="color: var(--cream); margin-top: .8rem; line-height: 1.4;">
+          Subventions freight ciblées + mise en avant produits à développer.
+        </p>
+      </div>
+    </div>
+
+    <div style="border-top: 1px solid rgba(245,240,230,0.15); padding-top: 2rem;">
+      <div class="smallcaps" style="color: var(--sage-soft); margin-bottom: 1rem;">Effets attendus à six mois</div>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem;" class="stagger">
+        <div>
+          <div class="bignum sage" style="font-size: 2.2rem;">&lt; 8 %</div>
+          <div style="font-family: var(--f-display); font-style: italic; color: var(--sage-soft); margin-top: .3rem;">Taux de retard</div>
+        </div>
+        <div>
+          <div class="bignum sage" style="font-size: 2.2rem;">+0,2 à 0,3</div>
+          <div style="font-family: var(--f-display); font-style: italic; color: var(--sage-soft); margin-top: .3rem;">Note moyenne</div>
+        </div>
+        <div>
+          <div class="bignum sage" style="font-size: 2.2rem;">&lt; 20</div>
+          <div style="font-family: var(--f-display); font-style: italic; color: var(--sage-soft); margin-top: .3rem;">Vendeurs surveillés</div>
+        </div>
+        <div>
+          <div class="bignum sage" style="font-size: 2.2rem;">Préservé</div>
+          <div style="font-family: var(--f-display); font-style: italic; color: var(--sage-soft); margin-top: .3rem;">CA top 3 états</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>Conclusion</span>
+    <em>La question était simple. La réponse, structurée.</em>
+    <span>31 / 32</span>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     SLIDE 24 — ANNEXES
+     ===================================================================== -->
+<section class="slide" id="s32">
+  <div class="slide-head">
+    <span class="slide-section">Annexes · Livrables techniques</span>
+    <span class="slide-folio">32 / 32</span>
+  </div>
+
+  <h2 class="title">Reproductible. Versionné. <em>Audité.</em></h2>
+  <p class="lead">Tous les livrables techniques disponibles dans le repository projet.</p>
+
+  <div style="margin-top: 3vh; flex: 1;">
+    <table class="editorial-table">
+      <tbody class="stagger">
+        <tr><td style="width: 50%;"><code style="font-family: var(--f-mono); color: var(--terra);">notebooks/00_MASTER.ipynb</code></td><td style="font-style: italic; color: var(--ink-muted);">Notebook principal — exécutable Run All</td></tr>
+        <tr><td><code style="font-family: var(--f-mono); color: var(--terra);">notebooks/01-05_*.ipynb</code></td><td style="font-style: italic; color: var(--ink-muted);">Étapes détaillées — exploration à synthèse</td></tr>
+        <tr><td><code style="font-family: var(--f-mono); color: var(--terra);">data/processed/master_table.csv</code></td><td style="font-style: italic; color: var(--ink-muted);">Table d'analyse finale — 113 425 × 37</td></tr>
+        <tr><td><code style="font-family: var(--f-mono); color: var(--terra);">reports/figures/</code></td><td style="font-style: italic; color: var(--ink-muted);">24 figures PNG en 300 DPI</td></tr>
+        <tr><td><code style="font-family: var(--f-mono); color: var(--terra);">src/</code></td><td style="font-style: italic; color: var(--ink-muted);">Cinq modules Python documentés</td></tr>
+        <tr><td><code style="font-family: var(--f-mono); color: var(--terra);">tests/</code></td><td style="font-style: italic; color: var(--ink-muted);">12 tests pytest passants</td></tr>
+        <tr><td><code style="font-family: var(--f-mono); color: var(--terra);">reports/rapport_final.tex</code></td><td style="font-style: italic; color: var(--ink-muted);">Rapport détaillé LaTeX (15 pages)</td></tr>
+        <tr><td><code style="font-family: var(--f-mono); color: var(--terra);">reports/presentation.html</code></td><td style="font-style: italic; color: var(--ink-muted);">Cette présentation — autonome, navigable, imprimable</td></tr>
+        <tr><td><code style="font-family: var(--f-mono); color: var(--terra);">requirements.txt</code></td><td style="font-style: italic; color: var(--ink-muted);">Stack : Python 3.12 · pandas · scipy · sklearn</td></tr>
+      </tbody>
+    </table>
+
+    <div style="background: var(--ink); color: var(--cream); padding: 1.8rem 2rem; margin-top: 3vh; text-align: center;">
+      <span style="font-family: var(--f-display); font-style: italic; font-size: 1.4rem;">
+        Audit reproductible &nbsp;·&nbsp; <em style="color: var(--terra-soft);">12 / 12 tests passants</em> &nbsp;·&nbsp; Code source disponible.
+      </span>
+    </div>
+  </div>
+
+  <div class="slide-foot">
+    <span>Annexes</span>
+    <em>Fin du dossier — Merci.</em>
+    <span>32 / 32</span>
+  </div>
+</section>
+
+
+<script>
+/* ============================================================
+   SLIDESHOW — mode presentation, une slide a la fois
+   ============================================================ */
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+const navDots = document.getElementById('navDots');
+const navPrev = document.getElementById('navPrev');
+const navNext = document.getElementById('navNext');
+const pfill = document.getElementById('pfill');
+const cursor = document.getElementById('cursor');
+
+let currentIdx = 0;
+let isAnimating = false;
+
+// Build nav dots
+slides.forEach((s, i) => {
+  const dot = document.createElement('button');
+  dot.className = 'nav-dot';
+  dot.title = `Slide ${i + 1}`;
+  dot.addEventListener('click', () => goToSlide(i));
+  navDots.appendChild(dot);
+});
+const dots = document.querySelectorAll('.nav-dot');
+
+function goToSlide(idx) {
+  if (idx === currentIdx || idx < 0 || idx >= total || isAnimating) return;
+  isAnimating = true;
+  const direction = idx > currentIdx ? 1 : -1;
+
+  const current = slides[currentIdx];
+  const target = slides[idx];
+
+  // Position d'arrivee selon la direction
+  target.style.transform = `translateX(${direction * 60}px)`;
+  target.classList.remove('prev');
+
+  // Force reflow puis transition
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      current.classList.remove('active');
+      if (direction > 0) current.classList.add('prev');
+      target.style.transform = '';
+      target.classList.add('active');
+    });
+  });
+
+  // Synchroniser les dots et progress
+  dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  pfill.style.width = `${((idx + 1) / total) * 100}%`;
+
+  // Mettre a jour les fleches
+  navPrev.disabled = idx === 0;
+  navNext.disabled = idx === total - 1;
+
+  // Theme nav (clair / sombre) selon la slide
+  if (target.classList.contains('dark')) {
+    document.body.classList.add('dark-nav');
+  } else {
+    document.body.classList.remove('dark-nav');
+  }
+
+  currentIdx = idx;
+  setTimeout(() => { isAnimating = false; }, 600);
+}
+
+function next() { goToSlide(currentIdx + 1); }
+function prev() { goToSlide(currentIdx - 1); }
+
+navPrev.addEventListener('click', prev);
+navNext.addEventListener('click', next);
+
+// Keyboard
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+    e.preventDefault(); next();
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+    e.preventDefault(); prev();
+  } else if (e.key === 'Home') {
+    e.preventDefault(); goToSlide(0);
+  } else if (e.key === 'End') {
+    e.preventDefault(); goToSlide(total - 1);
+  } else if (e.key === 'f' || e.key === 'F') {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  } else if (e.key === 'Escape' && document.fullscreenElement) {
+    document.exitFullscreen();
+  }
+});
+
+// Clic n'importe ou pour avancer (sauf sur boutons / liens / dots)
+document.addEventListener('click', (e) => {
+  if (e.target.closest('button, a, .nav-dot, .nav-arrow')) return;
+  // Clic sur cote droit = next, cote gauche = prev
+  const w = window.innerWidth;
+  if (e.clientX > w * 0.5) next();
+  else prev();
+});
+
+// Molette pour changer de slide (debounced)
+let wheelLock = false;
+document.addEventListener('wheel', (e) => {
+  if (wheelLock || isAnimating) return;
+  if (Math.abs(e.deltaY) < 20) return;
+  wheelLock = true;
+  if (e.deltaY > 0) next();
+  else prev();
+  setTimeout(() => { wheelLock = false; }, 700);
+}, { passive: true });
+
+// Swipe tactile (mobile / tablette)
+let touchStartX = 0;
+document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', (e) => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 50) { dx < 0 ? next() : prev(); }
+});
+
+// Custom cursor
+document.addEventListener('mousemove', (e) => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+});
+document.querySelectorAll('a, button, .agenda-row, .nav-dot, .nav-arrow').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+});
+
+// Init
+slides[0].classList.add('active');
+dots[0].classList.add('active');
+pfill.style.width = `${(1 / total) * 100}%`;
+navPrev.disabled = true;
+if (slides[0].classList.contains('dark')) document.body.classList.add('dark-nav');
+</script>
+
+</body>
+</html>

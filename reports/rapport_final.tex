@@ -1,0 +1,780 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{siunitx}
+\usepackage{multicol}
+\usepackage{lastpage}
+\sisetup{group-separator={\,},output-decimal-marker={,}}
+
+% --- Couleurs (palette projet) ---
+\definecolor{primary}{HTML}{2563EB}
+\definecolor{secondary}{HTML}{7C3AED}
+\definecolor{success}{HTML}{16A34A}
+\definecolor{warning}{HTML}{D97706}
+\definecolor{danger}{HTML}{DC2626}
+\definecolor{neutral}{HTML}{6B7280}
+\definecolor{lightbg}{HTML}{F3F4F6}
+
+% --- Liens ---
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=primary,
+  citecolor=primary,
+  pdftitle={Audit Data — Olist Brazilian E-Commerce},
+  pdfauthor={Equipe Data — Module Traitement de Donnees}
+}
+
+% --- Style des titres ---
+\titleformat{\section}{\Large\bfseries\color{primary}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{secondary}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{neutral}}{\thesubsubsection}{1em}{}
+
+% --- En-tete et pied de page ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Audit Olist E-Commerce}
+\fancyhead[R]{\small Module Traitement de Donnees}
+\fancyfoot[C]{\thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- Boites stylisees ---
+\newtcolorbox{insightbox}[1][]{colback=lightbg,colframe=primary,boxrule=0.5pt,
+  arc=2mm,fonttitle=\bfseries\color{primary},#1}
+\newtcolorbox{warnbox}[1][]{colback=red!5,colframe=danger,boxrule=0.5pt,
+  arc=2mm,fonttitle=\bfseries\color{danger},#1}
+\newtcolorbox{successbox}[1][]{colback=green!5,colframe=success,boxrule=0.5pt,
+  arc=2mm,fonttitle=\bfseries\color{success},#1}
+
+% --- Chemin des figures ---
+\graphicspath{{C:/Users/amine/OneDrive/Documents/Projet_traitment_data/reports/figures/}}
+
+% =====================================================================
+\begin{document}
+% =====================================================================
+
+% --- Page de garde ---
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+
+{\Huge\bfseries\color{primary} Audit Data Complet \\[0.3em] d'une Marketplace E-Commerce \par}
+\vspace{0.5cm}
+{\Large\itshape Analyse avancee du dataset Olist Brazilian E-Commerce \par}
+\vspace{2cm}
+
+\begin{tcolorbox}[colback=lightbg,colframe=primary,width=0.85\textwidth,arc=4mm]
+\centering
+\textbf{Objectif general.} Realiser une analyse complete, professionnelle et argumentee
+d'une marketplace e-commerce reelle a partir de donnees transactionnelles multi-tables.
+Le projet aboutit a des indicateurs fiables, des visualisations pertinentes et des
+recommandations business justifiees.
+\end{tcolorbox}
+
+\vspace{2cm}
+
+\begin{tabular}{rl}
+\textbf{Module} & : Traitement de Donnees \\
+\textbf{Dataset} & : Brazilian E-Commerce Public Dataset by Olist \\
+\textbf{Source} & : \href{https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce}{kaggle.com/datasets/olistbr/brazilian-ecommerce} \\
+\textbf{Periode couverte} & : septembre 2016 -- octobre 2018 \\
+\textbf{Volume} & : \num{99441} commandes, \num{113425} lignes apres jointure \\
+\end{tabular}
+
+\vfill
+
+{\large\color{neutral} \today \par}
+\end{titlepage}
+
+% --- Sommaire ---
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Introduction et contexte}
+% =====================================================================
+
+\subsection{Contexte business}
+Olist est une marketplace bresilienne qui met en relation des clients et des vendeurs
+independants. La plateforme cherche a comprendre en profondeur le fonctionnement de
+son ecosysteme afin d'agir sur cinq leviers strategiques : la \textbf{satisfaction des
+clients}, les \textbf{delais de livraison}, la \textbf{performance des vendeurs}, la
+\textbf{rentabilite des categories de produits} et la \textbf{qualite globale du service}.
+
+Ce rapport presente les resultats d'un audit data complet realise sur les donnees
+historiques de la marketplace. Il ne se limite pas a produire des graphiques :
+nous avons nettoye les donnees, construit des indicateurs derives, interprete les
+resultats statistiquement, et propose des decisions business concretes.
+
+\subsection{Probleme decisionnel}
+La direction se pose une question simple mais a forte valeur ajoutee :
+
+\begin{insightbox}[title=Question de direction]
+\textit{Si nous etions responsables de cette marketplace, quelles decisions
+prendrions-nous pour augmenter la satisfaction client et ameliorer la performance
+globale ?}
+\end{insightbox}
+
+Pour y repondre, ce rapport est structure en huit sections :
+schema des donnees, preparation et nettoyage, indicateurs cles (KPI),
+analyses metier (satisfaction, logistique, vendeurs, categories, geographie),
+synthese, recommandations et limites de l'analyse.
+
+\subsection{Volumetrie du dataset}
+Le dataset Olist couvre \textbf{\num{99441} commandes} passees entre septembre 2016
+et octobre 2018, par \textbf{\num{96096} clients uniques} aupres de \textbf{\num{3095}
+vendeurs} dans \textbf{73 categories} de produits. Apres jointure de toutes les sources,
+la table d'analyse compte \textbf{\num{113425} lignes} (une ligne par item commande).
+
+% =====================================================================
+\section{Schema des donnees et relations}
+% =====================================================================
+
+\subsection{Tables sources}
+Le dataset est compose de neuf fichiers CSV. Le tableau ci-dessous resume leur
+contenu, leur volumetrie et leurs cles.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{lrrXl}
+\toprule
+\textbf{Table} & \textbf{Lignes} & \textbf{Colonnes} & \textbf{Description} & \textbf{Cle} \\
+\midrule
+orders        & \num{99441}  & 8 & Commandes : statut, dates achat/livraison/estimation & order\_id \\
+order\_items  & \num{112650} & 7 & Lignes : produit, vendeur, prix, freight & order\_id+item \\
+customers     & \num{99441}  & 5 & Clients : id unique, ville, etat, zip & customer\_id \\
+products      & \num{32951}  & 9 & Produits : categorie, dimensions, poids & product\_id \\
+sellers       & \num{3095}   & 4 & Vendeurs : ville, etat, zip & seller\_id \\
+payments      & \num{103886} & 5 & Paiements : type, valeur, installments & order\_id+seq \\
+reviews       & \num{99224}  & 7 & Avis : note, commentaire, dates & review\_id \\
+geolocation   & \num{1000163}& 5 & Coordonnees lat/lng par zip & zip\_prefix \\
+translations  & 71           & 2 & Traduction categories PT $\to$ EN & category \\
+\bottomrule
+\end{tabularx}
+\caption{Tables sources du dataset Olist apres chargement}
+\end{table}
+
+\subsection{Schema relationnel (ERD)}
+Les relations entre tables sont organisees autour de la table centrale \texttt{orders}.
+La figure~\ref{fig:erd} montre l'ensemble des cles primaires et etrangeres.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{erd_schema.png}
+\caption{Schema entite-relation (ERD) du dataset Olist}
+\label{fig:erd}
+\end{figure}
+
+\subsection{Justification des tables retenues}
+Toutes les tables sont conservees dans l'analyse principale, mais avec des roles
+differents :
+\begin{itemize}[leftmargin=1.2em]
+  \item \texttt{orders}, \texttt{order\_items}, \texttt{customers}, \texttt{products},
+        \texttt{sellers} : \textbf{tables coeur}, indispensables pour reconstituer le
+        parcours commande complet.
+  \item \texttt{payments}, \texttt{reviews} : \textbf{tables enrichissantes}, agregees
+        par \texttt{order\_id} (somme des paiements, note moyenne par commande).
+  \item \texttt{geolocation} : \textbf{table de support}, utilisee uniquement apres
+        agregation par mediane sur le \texttt{zip\_code\_prefix} pour calculer la
+        distance haversine entre vendeur et client.
+  \item \texttt{translations} : \textbf{table de confort}, joue uniquement pour rendre
+        les noms de categories lisibles en anglais dans les visualisations.
+\end{itemize}
+
+% =====================================================================
+\section{Preparation et nettoyage des donnees}
+% =====================================================================
+
+\subsection{Audit des valeurs manquantes}
+Les valeurs manquantes ont ete analysees colonne par colonne. Trois cas typiques :
+
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Manquants legitimes} : \texttt{order\_delivered\_customer\_date} est NaN
+        pour les statuts non \texttt{delivered}, \texttt{review\_comment\_message} est
+        NaN quand le client n'a pas laisse de commentaire. Conserves tels quels.
+  \item \textbf{Manquants metier} : \texttt{product\_category\_name} a un taux de
+        manquants $<$ 5\,\%, attribue aux produits non categorises a l'enregistrement.
+        Decision : conserver et traiter comme \og unknown \fg{} dans les groupements.
+  \item \textbf{Anomalies a flagger} : \texttt{order\_approved\_at} parfois absent
+        meme pour des commandes livrees ; ces cas sont conserves mais signales.
+\end{itemize}
+
+\subsection{Doublons}
+La table \texttt{geolocation} contient des doublons \emph{naturels} (plusieurs releves
+GPS par code postal). Nous l'agregeons par \textbf{mediane} sur \texttt{lat} et
+\texttt{lng} : \num{1000163} lignes brutes $\to$ \num{19015} lignes uniques. Aucune
+autre table ne presente de doublons reels apres verification.
+
+\subsection{Conversion des dates}
+Sept colonnes datetime sont converties via \texttt{pd.to\_datetime(errors='coerce')} :
+\texttt{order\_purchase\_timestamp}, \texttt{order\_approved\_at}, \texttt{order\_delivered\_carrier\_date},
+\texttt{order\_delivered\_customer\_date}, \texttt{order\_estimated\_delivery\_date},
+\texttt{review\_creation\_date}, \texttt{review\_answer\_timestamp}.
+
+\subsection{Incoherences temporelles}
+Trois controles ont ete realises :
+\begin{itemize}[leftmargin=1.2em]
+  \item \texttt{order\_delivered\_customer\_date} $<$ \texttt{order\_purchase\_timestamp} : 0 cas (passe les controles physiques).
+  \item \texttt{order\_approved\_at} $<$ \texttt{order\_purchase\_timestamp} : 0 cas.
+  \item \texttt{order\_estimated\_delivery\_date} manquante pour statut \texttt{delivered} : 0 cas.
+\end{itemize}
+Les donnees Olist sont \textbf{coherentes temporellement}, ce qui permet de calculer
+les delais sans correction.
+
+\subsection{Politique de filtrage par statut}
+La distribution des statuts montre une forte dominante de \texttt{delivered} ($>$ 95\,\%).
+La politique adoptee est explicite :
+
+\begin{insightbox}[title=Politique de filtrage]
+\begin{itemize}[leftmargin=1.2em,nosep]
+  \item \textbf{Analyses de satisfaction} (notes, retards) $\to$ statut \texttt{delivered} uniquement.
+  \item \textbf{Analyses de volume et CA} $\to$ tous statuts sauf \texttt{canceled}.
+  \item Les statuts \texttt{unavailable}, \texttt{shipped}, \texttt{processing} sont conserves au cas par cas.
+\end{itemize}
+\end{insightbox}
+
+\subsection{Construction de la master\_table}
+Sept jointures \texttt{LEFT JOIN} sequentielles produisent la table d'analyse finale.
+Apres chaque jointure, le nombre de lignes est verifie. La couverture finale est
+remarquable : \num{100}\,\% sur \texttt{customer\_id}, \num{99.3}\,\% sur \texttt{product\_id} et
+\texttt{seller\_id}, \num{99.2}\,\% sur \texttt{review\_score}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{rlrl}
+\toprule
+\# & \textbf{Jointure} & \textbf{Lignes apres} & \textbf{Verification} \\
+\midrule
+1 & orders $\bowtie$ order\_items   & \num{113425} & card(items) -- OK \\
+2 & + customers                     & \num{113425} & inchange -- OK \\
+3 & + products                      & \num{113425} & inchange -- OK \\
+4 & + sellers                       & \num{113425} & inchange -- OK \\
+5 & + payments\_agg                 & \num{113425} & couv. 100\,\% -- OK \\
+6 & + reviews\_agg                  & \num{113425} & couv. 99,2\,\% -- OK \\
+7 & + translations                  & \num{113425} & couv. cat.\,EN OK \\
+\bottomrule
+\end{tabular}
+\caption{Sequence de jointures et controle des volumes}
+\end{table}
+
+% =====================================================================
+\section{Indicateurs cles (KPI)}
+% =====================================================================
+
+\subsection{Tableau de bord global}
+Onze indicateurs strategiques resument l'activite Olist sur la periode etudiee.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{0.9\textwidth}{Xr}
+\toprule
+\textbf{Indicateur} & \textbf{Valeur} \\
+\midrule
+Chiffre d'affaires total              & \SI{13591644}{} BRL \\
+Nombre de commandes uniques           & \num{99441} \\
+Nombre de lignes (items)              & \num{113425} \\
+Nombre de clients uniques             & \num{96096} \\
+Nombre de vendeurs actifs             & \num{3095} \\
+Nombre de categories actives          & \num{73} \\
+Panier moyen (prix produit seul)      & 136,68 BRL \\
+Montant moyen total (avec freight)    & 159,33 BRL \\
+Note client moyenne                   & 4,02 / 5 \\
+Taux de commandes en retard           & 6,41 \% \\
+Delai de livraison moyen              & 12,01 jours \\
+Taux de notes faibles ($\leq 2$)      & 16,34 \% \\
+\bottomrule
+\end{tabularx}
+\caption{KPI globaux Olist (2016-09 a 2018-10)}
+\end{table}
+
+\begin{insightbox}[title=Lecture rapide]
+La marketplace genere \SI{13.6}{} M BRL de CA sur 2 ans avec une note moyenne saine
+(4,02/5) mais un \textbf{taux de notes faibles non negligeable de 16,3\,\%}. Le taux
+de retard reste contenu (6,4\,\%) mais cache une forte heterogeneite geographique
+analysee plus loin.
+\end{insightbox}
+
+\subsection{Indicateurs derives construits}
+Pour permettre les analyses metier, neuf colonnes derivees ont ete ajoutees a la
+master\_table :
+\texttt{chiffre\_affaires}, \texttt{frais\_livraison\_total}, \texttt{montant\_total},
+\texttt{delai\_livraison}, \texttt{retard\_livraison}, \texttt{est\_en\_retard},
+\texttt{mois\_achat}, \texttt{annee\_achat}, \texttt{note\_faible}.
+
+Un \textbf{score vendeur composite} a egalement ete defini :
+\[
+\text{score\_vendeur} = 0{,}40 \cdot \widehat{\text{note}} + 0{,}30 \cdot (1 - \tau_\text{retard}) + 0{,}20 \cdot \tau_\text{livraison} + 0{,}10 \cdot \rho_\text{regularite}
+\]
+ou $\widehat{\text{note}}$ est la note moyenne normalisee, $\tau_\text{retard}$ le
+taux de retard, $\tau_\text{livraison}$ le taux de livraison reussie, et
+$\rho_\text{regularite}$ le ratio mois actifs sur mois du dataset.
+
+% =====================================================================
+\section{Analyses metier}
+% =====================================================================
+
+\subsection{A. Satisfaction client}
+
+\subsubsection{A1 -- Impact du retard sur la note}
+La difference de note entre commandes a l'heure et commandes en retard est
+\textbf{statistiquement tres significative}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+\textbf{Statut} & \textbf{Note moyenne} & \textbf{Test} \\
+\midrule
+A l'heure & 4,14 / 5 & \multirow{2}{*}{Mann-Whitney $p < 0{,}001$} \\
+En retard & 2,26 / 5 & \\
+\bottomrule
+\end{tabular}
+\caption{Note moyenne selon le statut de livraison}
+\end{table}
+
+Un retard fait chuter la note de \textbf{1,88 point en moyenne}. C'est le levier le plus
+puissant identifie dans cet audit.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{viz_a1_retard_vs_note.png}
+\caption{Distribution des notes selon le statut de livraison (boxplot)}
+\end{figure}
+
+\subsubsection{A2 -- Delai de livraison vs note}
+Au-dela de l'effet binaire \og en retard ou pas \fg{}, la duree elle-meme du delai
+correle negativement avec la note. Plus la commande met de temps a arriver, plus la
+note baisse, avec un point de bascule autour de 14 jours.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{viz_a2_delai_vs_note.png}
+\caption{Note moyenne par bucket de delai (intervalles de confiance a 95\,\%)}
+\end{figure}
+
+\subsubsection{A3 -- Frais de livraison vs satisfaction}
+La correlation de Spearman entre \texttt{freight\_value} et \texttt{review\_score}
+est faible mais negative et significative. Les frais ne sont pas le facteur dominant
+de l'insatisfaction, mais ils contribuent marginalement.
+
+\subsubsection{A4 -- Categories aux mauvaises notes}
+Le top 10 des categories les plus penalisees (filtre $\geq 50$ commandes)
+fait apparaitre certaines familles de produits volumineux (meubles, decoration)
+ou techniques (informatique) qui combinent attentes elevees et risques logistiques.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{viz_a4_categories_mauvaises_notes.png}
+\caption{Top 10 categories par taux de notes faibles ($\leq 2$)}
+\end{figure}
+
+\subsubsection{A5 -- Vendeurs problematiques}
+Une bubble chart croise nombre de ventes, note moyenne, CA et taux de retard.
+Plusieurs vendeurs concentrent a la fois un volume eleve et un taux de notes
+faibles disproportionne -- candidats prioritaires a la mise sous surveillance.
+
+\subsection{B. Logistique et livraison}
+
+\subsubsection{B1 -- Taux de retard global}
+\textbf{6,41\,\%} des commandes livrees arrivent apres la date estimee, soit
+environ une commande sur 16. L'intervalle de confiance (Wilson, 95\,\%) confirme
+la robustesse de l'estimation.
+
+\subsubsection{B2 -- Taux de retard par etat}
+La dispersion par etat est forte : alors que la moyenne nationale est de 6,4\,\%,
+les cinq etats les plus en retard sont \textbf{AL, MA, SE, PI, CE} -- tous situes
+dans le Nord et Nord-Est, geographiquement eloignes des hubs logistiques de SP/RJ.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+\textbf{Etat} & \textbf{Commandes} & \textbf{Taux retard} \\
+\midrule
+AL (Alagoas)        & 446   & 19,96 \% \\
+MA (Maranhao)       & 831   & 17,33 \% \\
+SE (Sergipe)        & 390   & 15,64 \% \\
+PI (Piaui)          & 544   & 13,05 \% \\
+CE (Ceara)          & \num{1487} & 13,05 \% \\
+\bottomrule
+\end{tabular}
+\caption{Top 5 des etats avec le taux de retard le plus eleve (filtre $\geq 50$ commandes)}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{viz_b2_retard_par_etat.png}
+\caption{Taux de retard par etat (rouge = au-dessus de la moyenne nationale)}
+\end{figure}
+
+\subsubsection{B3 -- Distance vendeur-client}
+La distance haversine entre le vendeur et le client (calculee via les coordonnees
+medianes par \texttt{zip\_code\_prefix}) est correlee positivement au taux de retard.
+Au-dela de 500 km, le taux de retard et le delai moyen augmentent visiblement.
+
+\subsubsection{B4 -- Poids produit vs delai}
+Les produits lourds ($>$ 5 kg) prennent significativement plus de temps a livrer
+que les produits legers ($<$ 500 g). Cet effet est attendu mais quantifie ici.
+
+\subsection{C. Vendeurs}
+
+\subsubsection{C1-C2 -- Score composite et classement}
+Le \textbf{score\_vendeur} combine quatre dimensions (note, retard, livraison
+reussie, regularite). La bubble chart projette CA $\times$ note moyenne, taille = nb
+commandes, couleur = taux retard, ce qui permet d'identifier visuellement les
+quatre profils typiques (champions, volume + qualite, niches, problematiques).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{viz_c2_vendeurs_bubble.png}
+\caption{Vendeurs : CA vs note moyenne (taille = volume, couleur = retard)}
+\end{figure}
+
+\subsubsection{C3 -- Vendeurs a surveiller}
+La matrice de surveillance applique trois criteres (en union) sur les vendeurs avec
+$\geq 30$ commandes :
+\begin{enumerate}[leftmargin=1.5em,nosep]
+  \item note moyenne $<$ 3,0
+  \item taux de retard $>$ 30\,\%
+  \item top 20\,\% CA \emph{et} note $<$ 3,5 (vendeurs a fort impact)
+\end{enumerate}
+Une trentaine de vendeurs sortent de cette matrice. Ils representent une part
+disproportionnee des avis negatifs et constituent la \textbf{cible prioritaire}
+d'un plan d'action.
+
+\subsection{D. Produits et categories}
+
+\subsubsection{D1 -- Matrice categories performance vs problemes}
+La figure~\ref{fig:matcat} croise note moyenne (x), CA total (y, log), taux de retard
+(couleur) et nombre de commandes (taille). Les lignes medianes definissent quatre
+quadrants strategiques.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{viz_d1_matrice_categories.png}
+\caption{Matrice des categories : performance commerciale vs qualite de service}
+\label{fig:matcat}
+\end{figure}
+
+\subsubsection{D2 -- Classification strategique}
+Cinq categories ressortent comme \textbf{performantes} (CA et note eleves) :
+\texttt{health\_beauty}, \texttt{watches\_gifts}, \texttt{bed\_bath\_table},
+\texttt{sports\_leisure}, \texttt{computers\_accessories}. Le top 5 a lui seul
+represente \SI{40}{\percent} du CA total.
+
+A l'inverse, les categories \textbf{problematiques} combinent souvent volumineux
+ou fragile : \texttt{office\_furniture}, \texttt{fashion\_male\_clothing},
+\texttt{security\_and\_services}, etc., avec des taux de notes faibles superieurs
+a 25\,\%.
+
+\subsection{E. Analyse geographique}
+
+\subsubsection{E1 -- Flux vendeur-client}
+La heatmap du croisement etat client $\times$ etat vendeur revele une concentration
+forte sur Sao Paulo (SP) en tant qu'origine de la majorite des envois -- y compris
+vers les autres etats. SP est le hub logistique de fait de la marketplace.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{viz_e1_heatmap_geo.png}
+\caption{Flux de commandes : etat client (lignes) vs etat vendeur (colonnes)}
+\end{figure}
+
+\subsubsection{E2 -- Etats rentables mais mal servis}
+La figure~\ref{fig:etatsmal} croise CA et taux de retard par etat. Plusieurs etats
+sont rentables mais cumulent un taux de retard au-dessus du percentile 75 :
+\textbf{BA, CE} en particulier, qui combinent volume significatif et qualite de
+service degradee.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{viz_e2_etats_rentables_vs_retard.png}
+\caption{Etats : rentabilite (CA) vs qualite de service (taux de retard)}
+\label{fig:etatsmal}
+\end{figure}
+
+\subsubsection{E3 -- Intra-etat vs inter-etat}
+Les commandes \textbf{intra-etat} (vendeur et client dans le meme etat) ont une note
+moyenne et un taux de retard significativement meilleurs que les commandes
+\textbf{inter-etat} (test Mann-Whitney $p < 0{,}001$). C'est un argument fort en
+faveur d'une strategie de mise en avant des vendeurs locaux dans les pages produit.
+
+\subsection{Top contributeurs CA}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+\textbf{Categorie} & \textbf{CA (BRL)} & \textbf{\% du CA} \\
+\midrule
+health\_beauty           & \num{1258681} & 9,3\,\% \\
+watches\_gifts           & \num{1205006} & 8,9\,\% \\
+bed\_bath\_table         & \num{1036989} & 7,6\,\% \\
+sports\_leisure          & \num{988049}  & 7,3\,\% \\
+computers\_accessories   & \num{911954}  & 6,7\,\% \\
+\midrule
+\textit{Total top 5}     & \textbf{\num{5400678}} & \textbf{39,7\,\%} \\
+\bottomrule
+\end{tabular}
+\caption{Top 5 categories par CA}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+\textbf{Etat} & \textbf{CA (BRL)} & \textbf{\% du CA} \\
+\midrule
+SP (Sao Paulo)        & \num{5202955} & 38,3\,\% \\
+RJ (Rio de Janeiro)   & \num{1824093} & 13,4\,\% \\
+MG (Minas Gerais)     & \num{1585308} & 11,7\,\% \\
+RS (Rio Grande do Sul)& \num{750304}  & 5,5\,\% \\
+PR (Parana)           & \num{683084}  & 5,0\,\% \\
+\midrule
+\textit{Total top 5}  & \textbf{\num{10045744}} & \textbf{73,9\,\%} \\
+\bottomrule
+\end{tabular}
+\caption{Top 5 etats par CA -- forte concentration sur le Sud-Est}
+\end{table}
+
+\begin{insightbox}[title=Lecture geographique]
+\textbf{38,3\,\% du CA} provient du seul etat de Sao Paulo. \textbf{73,9\,\%} provient
+des cinq premiers etats. Cette concentration explique pourquoi les performances
+logistiques d'SP/RJ/MG sont strategiques pour la note nationale.
+\end{insightbox}
+
+% =====================================================================
+\section{Synthese : trois problemes principaux}
+% =====================================================================
+
+\subsection{Probleme 1 : retards de livraison structurels}
+\textbf{Fait :} 6,41\,\% de retard global, mais jusqu'a \textbf{20\,\%} dans certains
+etats du Nord. \\
+\textbf{Impact :} la note moyenne chute de 4,14 a 2,26 en cas de retard
+($\Delta = -1{,}88$ point, $p < 0{,}001$). \\
+\textbf{Levier :} renegociation des SLA carriers, recalibrage de l'estimateur de date
+de livraison.
+
+\subsection{Probleme 2 : heterogeneite des vendeurs}
+\textbf{Fait :} une trentaine de vendeurs sortent de la matrice de surveillance
+(note $<$ 3 ou retard $>$ 30\,\% sur $\geq 30$ commandes). \\
+\textbf{Impact :} ces vendeurs concentrent une part disproportionnee des avis
+negatifs et tirent la note globale vers le bas. \\
+\textbf{Levier :} plan d'action 60 jours, suspension si non-conformite.
+
+\subsection{Probleme 3 : disparites geographiques}
+\textbf{Fait :} les etats du Nord/Nord-Est cumulent retards eleves et delais longs.
+Les commandes inter-etat sont significativement plus mal notees que les commandes
+intra-etat. \\
+\textbf{Impact :} 73,9\,\% du CA est concentre sur 5 etats du Sud-Est ; les autres
+zones sont mal servies. \\
+\textbf{Levier :} hubs logistiques regionaux, mise en avant des vendeurs locaux.
+
+% =====================================================================
+\section{Recommandations business}
+% =====================================================================
+
+Dix actions priorisees sont proposees a la direction.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{c l X}
+\toprule
+\textbf{\#} & \textbf{Priorite} & \textbf{Action} \\
+\midrule
+1  & \cellcolor{red!20}\textbf{Haute}    & Renegocier les SLA carriers sur les etats au-dessus du P75 de retard (AL, MA, SE, PI, CE) \\
+2  & \cellcolor{red!20}\textbf{Haute}    & Mettre sous surveillance les $\sim$30 vendeurs identifies par la matrice C3 ; plan d'action sous 60 jours \\
+3  & \cellcolor{red!20}\textbf{Haute}    & Recalibrer le moteur de prediction \texttt{order\_estimated\_delivery\_date} sur les routes inter-etats \\
+4  & \cellcolor{orange!20}\textbf{Moyenne} & Subventionner le freight pour les categories a frais $>$ P75 et note $<$ moyenne \\
+5  & \cellcolor{orange!20}\textbf{Moyenne} & Programme de coaching pour les nouveaux vendeurs sur les 90 premiers jours \\
+6  & \cellcolor{orange!20}\textbf{Moyenne} & Mettre en avant les categories a developper (bonne note, CA faible) dans le merchandising \\
+7  & \cellcolor{green!20}\textbf{Basse}  & Standardiser le packaging des produits lourds (categorie meubles surtout) \\
+8  & \cellcolor{green!20}\textbf{Basse}  & Tableau de bord temps reel des retards par etat (operationnel) \\
+9  & \cellcolor{green!20}\textbf{Basse}  & Enquete qualitative sur les notes 1-2 sans commentaire \\
+10 & \cellcolor{green!20}\textbf{Basse}  & Test A/B prix livraison vs note \\
+\bottomrule
+\end{tabularx}
+\caption{Plan d'action priorise}
+\end{table}
+
+\subsection{KPIs mensuels et seuils d'alerte}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+\textbf{KPI} & \textbf{Cible} & \textbf{Alerte} \\
+\midrule
+Taux de retard          & $< 8\,\%$  & $> 12\,\%$ \\
+Note moyenne            & $\geq 4{,}2$ & $< 4{,}0$ \\
+\% notes faibles        & $< 10\,\%$ & $> 15\,\%$ \\
+Delai moyen             & $< 10$ j   & $> 14$ j \\
+Vendeurs sous surveillance & $< 20$   & $> 40$ \\
+\bottomrule
+\end{tabular}
+\caption{Tableau de bord mensuel propose a la direction}
+\end{table}
+
+% =====================================================================
+\section{Recommandation strategique (memo direction)}
+% =====================================================================
+
+\begin{tcolorbox}[colback=lightbg,colframe=primary,arc=2mm]
+\textbf{A :} Direction Olist \quad
+\textbf{De :} Equipe Data \quad
+\textbf{Date :} \today \\
+\textbf{Sujet :} Plan d'amelioration satisfaction \& performance globale
+\end{tcolorbox}
+
+\paragraph{Situation actuelle.} L'audit confirme que la marketplace souffre
+principalement d'un \textbf{probleme logistique}. Le retard de livraison est le
+levier le plus puissant identifie : la note chute de 1,88 point en cas de retard,
+avec une significativite tres robuste ($p < 0{,}001$). Les disparites geographiques
+amplifient ce phenomene : les etats du Nord et Nord-Est cumulent les delais les plus
+longs et les taux de retard les plus eleves (jusqu'a 20\,\%). Une trentaine de vendeurs
+problematiques concentrent par ailleurs une part disproportionnee des avis negatifs.
+
+\paragraph{Priorites d'action.} Trois chantiers sont recommandes :
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textit{Logistique} -- renegocier les SLA carriers sur les etats au-dessus du
+        P75 de retard, et recalibrer le moteur d'estimation de delai qui sous-estime
+        actuellement les routes inter-etats.
+  \item \textit{Vendeurs} -- appliquer la matrice de surveillance ; tout vendeur avec
+        note moyenne $<$ 3 ou taux de retard $>$ 30\,\% sur 30+ commandes entre dans un
+        plan d'action sous 60 jours, avec suspension en cas de non-conformite.
+  \item \textit{Categories} -- subventionner le freight des categories aux frais
+        $>$ P75 et a la note $<$ moyenne ; mettre en avant les categories \og a
+        developper \fg{} pour rebalancer le mix produit.
+\end{enumerate}
+
+\paragraph{Indicateurs de suivi.} Cinq KPIs mensuels avec seuils d'alerte (cf. section
+precedente). Reporting mensuel a la direction et tableau de bord operationnel
+hebdomadaire pour les equipes logistiques.
+
+\paragraph{Effets attendus.} Reduction structurelle du taux de retard sous 8\,\% en 6
+mois, gain de 0,2 a 0,3 point sur la note moyenne, et protection du CA des trois
+etats principaux (SP, RJ, MG) qui concentrent l'essentiel du volume. Les actions
+sont priorisees par rapport effet/cout pour un retour visible des le premier
+trimestre.
+
+% =====================================================================
+\section{Analyses bonus}
+% =====================================================================
+
+Trois analyses complementaires ont ete realisees.
+
+\subsection{Segmentation RFM des clients}
+Une segmentation \textbf{RFM} (Recence, Frequence, Monetary) classe les clients en
+cinq segments : Champions, Loyaux, A risque, Perdus, Nouveaux. Cette segmentation
+sert de base a un programme de retention et de reactivation cible.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{viz_bonus1_rfm.png}
+\caption{Repartition des clients par segment RFM}
+\end{figure}
+
+\subsection{Modele predictif des notes faibles}
+Un \textbf{Random Forest} predit \texttt{note\_faible} (note $\leq 2$) a partir
+des variables logistiques et produit. La feature importance confirme empiriquement
+que \texttt{delai\_livraison}, \texttt{est\_en\_retard} et \texttt{freight\_value}
+dominent largement -- ce qui valide la priorisation logistique de nos recommandations.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{viz_bonus2_feature_importance.png}
+\caption{Importance des variables (Random Forest, prediction note faible)}
+\end{figure}
+
+\subsection{Analyse des paiements}
+La majorite des clients utilisent la \textbf{carte de credit}, suivie du
+\textbf{boleto} (paiement bancaire bresilien). Un test Kruskal-Wallis confirme une
+difference significative de note selon le mode de paiement, mais l'effet pratique
+reste faible.
+
+% =====================================================================
+\section{Limites de l'analyse}
+% =====================================================================
+
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Periode limitee} : 2 ans de donnees ne permettent pas une decomposition
+        saisonniere parfaitement stable ; la composante annuelle est captee mais avec
+        peu de cycles complets.
+  \item \textbf{Donnees anonymisees} : aucune information socio-demographique sur les
+        clients. Les segments sont purement comportementaux.
+  \item \textbf{Causalite vs correlation} : l'effet retard $\to$ note est tres robuste
+        statistiquement, mais d'autres facteurs (qualite du produit recu, gestion du
+        litige) sont caches dans la note et non mesurables ici.
+  \item \textbf{Geolocalisation par mediane} : le calcul de distance utilise la mediane
+        des coordonnees par \texttt{zip\_code\_prefix} (5 chiffres). La precision est
+        de l'ordre du quartier, pas de l'adresse exacte.
+  \item \textbf{Modele ML simple} : le Random Forest n'a pas ete tune ; il sert de
+        validation directionnelle des leviers, pas de modele production.
+  \item \textbf{Dataset Olist specifique au Bresil} : la generalisation a d'autres
+        marketplaces necessite prudence (logistique, comportement, demographie).
+\end{itemize}
+
+% =====================================================================
+\section{Conclusion}
+% =====================================================================
+
+L'audit complet de la marketplace Olist sur 2 ans de donnees reelles met en evidence
+trois leviers principaux d'amelioration : la \textbf{logistique} (retards), la
+\textbf{performance des vendeurs} (heterogeneite) et la \textbf{geographie}
+(disparites Nord-Sud). La note moyenne saine (4,02/5) masque un taux de notes faibles
+de 16,3\,\% qui est directement lie aux retards de livraison.
+
+Les recommandations proposees sont \textbf{actionnables, priorisees et mesurables}.
+Les KPIs mensuels permettent d'objectiver le suivi. Les bonus (RFM, ML, series
+temporelles) ouvrent des chantiers complementaires (retention, prediction, prevision)
+qui pourront alimenter la roadmap data des trimestres suivants.
+
+\textbf{Reponse a la question de direction :} si nous etions responsables de cette
+marketplace, nous attaquerions prioritairement les retards de livraison sur les routes
+inter-etats, mettrions sous controle la trentaine de vendeurs identifies par la matrice
+de surveillance, et recalibrerions l'estimateur de delai de livraison qui sous-estime
+systematiquement les delais reels.
+
+\vspace{1cm}
+
+\begin{successbox}[title=Livrables techniques associes a ce rapport]
+\begin{itemize}[leftmargin=1.2em,nosep]
+  \item \texttt{notebooks/00\_MASTER.ipynb} -- notebook principal executable d'un seul Run All
+  \item \texttt{notebooks/01\_exploration.ipynb} a \texttt{05\_synthesis.ipynb} -- etapes detaillees
+  \item \texttt{data/processed/master\_table.csv} -- table d'analyse finale (\num{113425} lignes)
+  \item \texttt{reports/figures/} -- 24 figures PNG en 300 DPI
+  \item \texttt{src/} -- 5 modules Python documentes (data\_loader, cleaning, indicators, visualizations, utils)
+  \item \texttt{tests/} -- 12 tests pytest passants (controles qualite donnees)
+\end{itemize}
+\end{successbox}
+
+\end{document}
