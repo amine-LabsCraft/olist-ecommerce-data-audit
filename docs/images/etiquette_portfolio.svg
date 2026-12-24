@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 150" role="img">
+<title>Portfolio : mes études de cas</title>
+<style>
+text { font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+.t { font-size: 38px; font-weight: 700; fill: #1d4ed8; }
+.s { font-size: 25px; fill: #6a5743; }
+.tag { transform-origin: 34px 75px; }
+@media (prefers-reduced-motion: no-preference) { .tag { animation: swing 5s ease-in-out 0.0s infinite; } }
+@keyframes swing { 0%, 50%, 100% { transform: rotate(0); } 8% { transform: rotate(1.9deg); } 18% { transform: rotate(-1.5deg); } 28% { transform: rotate(.9deg); } 38% { transform: rotate(-.4deg); } }
+</style>
+<g class="tag">
+<path fill-rule="evenodd" d="M44 16H378Q388 16 388 26V124Q388 134 378 134H44L10 104V46ZM34 65A10 10 0 1 0 34 85A10 10 0 1 0 34 65Z" fill="#fffaf0" stroke="#c99c61" stroke-width="4" stroke-linejoin="round"/>
+<path transform="translate(62 43)" d="M4 14H60V54H4ZM22 14V6H42V14M4 32H60M28 28H36V36H28Z" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="t" x="146" y="74">Portfolio</text>
+<text class="s" x="147" y="110">Mes études de cas</text>
+</g>
+</svg>

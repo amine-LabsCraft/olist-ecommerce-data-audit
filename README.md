@@ -1,513 +1,237 @@
-# 🛒 Audit Data Complet d'une Marketplace E-Commerce
+<p align="center">
+  <img src="docs/images/banniere.svg" alt="Deux camionnettes livrent un colis : celle qui arrive à l'heure obtient 4,14 sur 5, celle qui arrive en retard 2,26 sur 5" width="100%">
+</p>
 
-## 📌 Présentation
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-15803d" alt="Licence MIT"></a>
+  <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce"><img src="https://img.shields.io/badge/données-Olist%20sur%20Kaggle-1d4ed8" alt="Données Olist sur Kaggle"></a>
+  <a href="notebooks/00_MASTER.ipynb"><img src="https://img.shields.io/badge/notebooks-6-c2261c" alt="6 notebooks Jupyter"></a>
+</p>
 
-Projet d'analyse avancée du dataset public **Olist Brazilian E-Commerce**, réalisé dans le cadre du module **Traitement de Données**.
+<p align="center"><b>
+  <a href="#à-vous-de-deviner">Deviner</a> &nbsp;|&nbsp;
+  <a href="#la-marketplace-en-chiffres">Chiffres</a> &nbsp;|&nbsp;
+  <a href="#ce-que-révèle-laudit">Résultats</a> &nbsp;|&nbsp;
+  <a href="#les-décisions-à-prendre">Décisions</a> &nbsp;|&nbsp;
+  <a href="#le-trajet-des-données">Données</a> &nbsp;|&nbsp;
+  <a href="#démarrage-rapide">Installer</a> &nbsp;|&nbsp;
+  <a href="#colis-livré">Auteur</a>
+</b></p>
 
-L'objectif est de conduire un audit data complet d'une marketplace e-commerce réelle à partir de données transactionnelles multi-tables afin d'identifier les principaux leviers d'amélioration de la satisfaction client et de la performance globale de la plateforme.
+# Audit data d'une marketplace e-commerce
 
----
+Olist relie des milliers de vendeurs brésiliens à leurs clients. Entre septembre 2016 et octobre 2018, près de 100 000 commandes y ont laissé une trace : prix, trajet, date promise, date réelle, note du client.
 
-## 🎯 Objectifs du projet
+Ce projet remonte ces traces pour répondre à une question :
 
-Cette étude répond à la question métier suivante :
+> Si nous étions responsables de cette marketplace, que changerions-nous d'abord pour satisfaire les clients et améliorer la performance ?
 
-> Si nous étions responsables de cette marketplace, quelles décisions prendrions-nous pour augmenter la satisfaction client et améliorer la performance globale ?
+## À vous de deviner
 
-Pour répondre à cette problématique, le projet couvre :
+Vous venez de prendre la direction d'Olist. Faites votre pari, **puis** ouvrez le colis.
 
-- Exploration des données
-- Nettoyage et validation qualité
-- Construction d'une table analytique centralisée
-- Création de KPI stratégiques
-- Analyses métier avancées
-- Visualisations professionnelles
-- Recommandations business argumentées
-- Analyses bonus (RFM, Machine Learning)
+<details>
+<summary><b>Colis 1.</b> Combien de points séparent la note d'une livraison en retard de celle d'une livraison à l'heure ?</summary>
+<br>
 
----
+**1,88 point sur 5.** La note moyenne passe de 4,14 à 2,26. L'écart est statistiquement significatif (test de Mann-Whitney, p < 0,001), et c'est le résultat le plus net de l'audit.
 
-## 📊 Dataset
+</details>
 
-### Source
+<details>
+<summary><b>Colis 2.</b> La moyenne nationale des retards est de 6,41 %. Jusqu'où monte l'État le plus touché ?</summary>
+<br>
 
-Olist Brazilian E-Commerce Public Dataset
+**Près de 20 %, dans l'Alagoas (AL).** Suivent le Maranhão, le Sergipe, le Piauí et le Ceará : les cinq premiers sont tous dans le Nord-Est.
 
-https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
+<img src="reports/figures/viz_b2_retard_par_etat.png" alt="Taux de retard par État : Alagoas en tête à près de 20 %, Amazonas en dernier à 3 %, moyenne nationale à 6,41 %" width="100%">
 
-### Période couverte
+</details>
 
-Septembre 2016 → Octobre 2018
+<details>
+<summary><b>Colis 3.</b> Sur 3 095 vendeurs, combien faut-il surveiller en priorité ?</summary>
+<br>
 
-### Volumétrie
+**13 seulement.** Ils ont au moins 30 commandes et remplissent au moins un critère : une note sous 3, plus de 30 % de retards, ou un gros chiffre d'affaires avec une note sous 3,5. La liste est dans [`vendeurs_a_surveiller.csv`](data/processed/vendeurs_a_surveiller.csv).
 
-| Indicateur | Valeur |
-|------------|---------|
-| Commandes | 99 441 |
-| Clients uniques | 96 096 |
-| Vendeurs | 3 095 |
-| Catégories produits | 73 |
-| Lignes après jointure | 113 425 |
+</details>
 
----
+## La marketplace en chiffres
 
-## 🗂️ Tables utilisées
+| Activité | | Expérience client | |
+|---|---:|---|---:|
+| Chiffre d'affaires | 13,59 M BRL | Note moyenne | 4,02 / 5 |
+| Commandes | 99 441 | Notes faibles (≤ 2) | 16,34 % |
+| Clients uniques | 96 096 | Livraisons en retard | 6,41 % |
+| Vendeurs | 3 095 | Délai moyen | 12,01 jours |
+| Catégories | 73 | Panier moyen | 136,68 BRL |
 
-Le projet exploite les 9 tables du dataset Olist :
+<img src="reports/figures/viz_dashboard_final.png" alt="Tableau de bord de l'audit : chiffre d'affaires mensuel, retards par État, note selon le retard, catégories, distribution des notes et des délais" width="100%">
 
-| Table | Description |
-|---------|-------------|
-| orders | Commandes |
-| order_items | Produits commandés |
-| customers | Informations clients |
-| sellers | Informations vendeurs |
-| products | Catalogue produits |
-| payments | Paiements |
-| reviews | Avis clients |
-| geolocation | Coordonnées GPS |
-| translations | Traduction catégories |
+<sub>Les moyennes et les taux sont calculés par ligne de commande. Une commande sans date de livraison compte comme non en retard.</sub>
 
----
+## Ce que révèle l'audit
 
-## 🏗️ Architecture du projet
+### La proximité paie
+
+| Trajet | Note moyenne | Retards | Délai moyen |
+|---|---:|---:|---:|
+| Vendeur et client dans le même État | 4,15 | 4,4 % | 7,5 jours |
+| Vendeur et client dans deux États | 3,95 | 7,6 % | 14,6 jours |
+
+C'est l'argument principal pour mettre en avant les vendeurs locaux.
+
+### Cinq catégories portent 39,7 % du chiffre d'affaires
+
+| Catégorie | Chiffre d'affaires |
+|---|---:|
+| `health_beauty` | 1,26 M BRL |
+| `watches_gifts` | 1,21 M BRL |
+| `bed_bath_table` | 1,04 M BRL |
+| `sports_leisure` | 0,99 M BRL |
+| `computers_accessories` | 0,91 M BRL |
+
+### Chaque vendeur a un score
+
+Le score sert à classer les vendeurs, à repérer ceux à risque et à identifier les meilleurs partenaires.
 
 ```text
-Projet_traitment_data/
-│
+score_vendeur = 0,40 × note
+              + 0,30 × (1 - taux de retard)
+              + 0,20 × livraisons réussies
+              + 0,10 × régularité
+```
+
+<details>
+<summary><b>Pour aller plus loin :</b> segmentation RFM et prédiction des mauvaises notes</summary>
+<br>
+
+**Segmentation RFM.** Les clients sont répartis en cinq groupes : Champions, Loyaux, Nouveaux, À risque et Perdus.
+
+**Prédiction des notes faibles.** Un Random Forest cherche les commandes notées 2 ou moins. Il atteint un ROC-AUC de 0,79 et retrouve 45 % des mauvaises notes. Les variables qui pèsent le plus sont les frais de livraison, le poids du produit et le délai de livraison.
+
+</details>
+
+## Les décisions à prendre
+
+| Priorité | Décision |
+|---|---|
+| **Haute** | Renégocier les engagements de délai avec les transporteurs |
+| **Haute** | Surveiller les 13 vendeurs problématiques |
+| **Haute** | Recalibrer les dates de livraison annoncées |
+| Moyenne | Accompagner les nouveaux vendeurs |
+| Moyenne | Réduire les frais de livraison de façon ciblée |
+| Moyenne | Développer les catégories bien notées |
+| Basse | Suivre les retards en temps réel |
+| Basse | Mener des enquêtes qualitatives |
+| Basse | Tester les frais de livraison avec des tests A/B |
+
+Le raisonnement complet est dans le [rapport final](reports/rapport_final.md).
+
+## Le trajet des données
+
+```mermaid
+flowchart LR
+    A["9 fichiers<br/>CSV"] --> B["<b>01 et 02</b><br/>Explorer, nettoyer,<br/>joindre"]
+    B --> C[("Master table<br/>113 425 lignes")]
+    C --> D["<b>03 et 04</b><br/>Mesurer,<br/>analyser"]
+    D --> E["<b>05</b><br/>Décider"]
+```
+
+<details>
+<summary><b>Les 9 tables sources</b></summary>
+<br>
+
+| Table | Contenu |
+|---|---|
+| `orders` | Commandes |
+| `order_items` | Produits commandés |
+| `customers` | Clients |
+| `sellers` | Vendeurs |
+| `products` | Catalogue produits |
+| `payments` | Paiements |
+| `reviews` | Avis clients |
+| `geolocation` | Coordonnées GPS |
+| `translations` | Traduction des catégories |
+
+</details>
+
+<details>
+<summary><b>Les contrôles qualité</b></summary>
+<br>
+
+- **Dates :** aucune livraison ni approbation avant l'achat, aucune date estimée manquante sur les commandes livrées.
+- **Doublons :** la table géographique passe de 1 000 163 à 19 015 lignes après agrégation.
+- **Valeurs manquantes :** les catégories inconnues sont traitées, les absences qui ont un sens métier sont conservées.
+- **Couverture après jointure :** clients 100 %, produits et vendeurs 99,3 %, avis 99,2 %.
+
+</details>
+
+<details>
+<summary><b>L'organisation du dépôt</b></summary>
+<br>
+
+```text
+olist-ecommerce-data-audit/
 ├── data/
-│   ├── raw/
-│   └── processed/
-│
+│   ├── raw/                 9 fichiers CSV d'origine
+│   └── processed/           master table et vendeurs à surveiller
 ├── notebooks/
-│   ├── 00_MASTER.ipynb
-│   ├── 01_exploration.ipynb
-│   ├── 02_cleaning.ipynb
-│   ├── 03_indicators.ipynb
-│   ├── 04_business_analysis.ipynb
-│   └── 05_synthesis.ipynb
-│
-├── reports/
-│   ├── figures/
-│   └── rapport_final.md
-│
-├── src/
-│   ├── data_loader.py
-│   ├── cleaning.py
-│   ├── indicators.py
-│   ├── visualizations.py
-│   └── utils.py
-│
-├── tests/
-│
-├── requirements.txt
-├── config.py
-└── README.md
+│   ├── 00_MASTER.ipynb      tout le projet en une exécution
+│   └── 01 à 05              une étape par notebook
+├── src/                     chargement, nettoyage, indicateurs, graphiques
+├── reports/                 rapport, présentation et 30 figures
+├── tests/                   12 tests automatisés
+├── config.py                chemins et paramètres
+└── requirements.txt
 ```
 
----
+</details>
 
-## ⚙️ Installation
+## Démarrage rapide
 
-### Création de l'environnement virtuel
+Les données sont incluses : prévoyez environ 270 Mo.
 
-```bash
-python -m venv C:/Users/amine/.venvs/projet_traitment_data
-```
-
-### Installation des dépendances
-
-```bash
+```powershell
+git clone https://github.com/amine-LabsCraft/olist-ecommerce-data-audit.git
+cd olist-ecommerce-data-audit
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-### Activation
+> [!IMPORTANT]
+> Les chemins sont écrits en dur. Avant de lancer le projet, remplacez `BASE_DIR` par le dossier du dépôt dans `config.py` et dans la première cellule de code de chaque notebook.
 
-Windows CMD :
-
-```cmd
-activate.bat
-```
-
-PowerShell :
+Lancez ensuite l'analyse complète, ou les notebooks 01 à 05 dans l'ordre :
 
 ```powershell
-.\activate.ps1
+jupyter notebook notebooks/00_MASTER.ipynb
 ```
 
----
+Les tests vérifient les jointures, la cohérence des données et les indicateurs :
 
-## ▶️ Exécution
-
-Ordre recommandé :
-
-```text
-01_exploration.ipynb
-        ↓
-02_cleaning.ipynb
-        ↓
-03_indicators.ipynb
-        ↓
-04_business_analysis.ipynb
-        ↓
-05_synthesis.ipynb
-```
-
-Ou exécution complète :
-
-```text
-00_MASTER.ipynb
-```
-
----
-
-# 🔧 Préparation des données
-
-## Contrôles réalisés
-
-### Valeurs manquantes
-
-- Analyse complète des colonnes
-- Traitement des catégories inconnues
-- Conservation des manquants métier pertinents
-
-### Doublons
-
-La table géographique a été agrégée :
-
-```text
-1 000 163 lignes
-      ↓
-19 015 lignes uniques
-```
-
-### Validation temporelle
-
-Contrôles :
-
-- Livraison avant achat
-- Approbation avant achat
-- Dates estimées manquantes
-
-Résultat :
-
-✅ Aucune incohérence détectée
-
----
-
-## Construction de la Master Table
-
-La table analytique finale est obtenue par :
-
-```text
-orders
-   +
-order_items
-   +
-customers
-   +
-products
-   +
-sellers
-   +
-payments
-   +
-reviews
-   +
-translations
-```
-
-Résultat :
-
-```text
-113 425 lignes
-```
-
-Couverture :
-
-| Donnée | Couverture |
-|----------|------------|
-| customer_id | 100 % |
-| product_id | 99.3 % |
-| seller_id | 99.3 % |
-| reviews | 99.2 % |
-
----
-
-# 📈 KPI Principaux
-
-| KPI | Valeur |
-|------|---------|
-| CA Total | 13.59 M BRL |
-| Commandes | 99 441 |
-| Clients | 96 096 |
-| Vendeurs | 3 095 |
-| Catégories | 73 |
-| Panier moyen | 136.68 BRL |
-| Note moyenne | 4.02 / 5 |
-| Retards | 6.41 % |
-| Délai moyen | 12.01 jours |
-| Notes faibles (≤2) | 16.34 % |
-
----
-
-# 📊 Analyses Métier
-
-## A. Satisfaction Client
-
-### Études réalisées
-
-- Impact du retard sur la note
-- Délai de livraison vs satisfaction
-- Frais de livraison vs satisfaction
-- Catégories problématiques
-- Vendeurs problématiques
-
-### Résultat majeur
-
-| Situation | Note moyenne |
-|------------|-------------|
-| Livraison à l'heure | 4.14 |
-| Livraison en retard | 2.26 |
-
-➡️ Une livraison en retard fait perdre en moyenne :
-
-```text
--1.88 point
-```
-
-C'est le facteur le plus influent identifié dans l'audit.
-
----
-
-## B. Logistique
-
-Analyses :
-
-- Taux de retard global
-- Taux de retard par état
-- Distance vendeur-client
-- Poids produit vs délai
-
-### États les plus touchés
-
-- AL
-- MA
-- SE
-- PI
-- CE
-
-Certains dépassent :
-
-```text
-20 % de retard
-```
-
-contre :
-
-```text
-6.41 % au niveau national
-```
-
----
-
-## C. Analyse des vendeurs
-
-Création d'un score composite :
-
-```text
-score_vendeur =
-0.40 × note
-+ 0.30 × (1-retard)
-+ 0.20 × livraison réussie
-+ 0.10 × régularité
-```
-
-Utilisé pour :
-
-- Classement
-- Détection des vendeurs à risque
-- Identification des meilleurs partenaires
-
----
-
-## D. Produits et catégories
-
-Analyse croisée :
-
-- Chiffre d'affaires
-- Satisfaction
-- Taux de retard
-- Volume de commandes
-
-### Top catégories
-
-| Catégorie | CA |
-|------------|------|
-| health_beauty | 1.26 M BRL |
-| watches_gifts | 1.20 M BRL |
-| bed_bath_table | 1.03 M BRL |
-| sports_leisure | 0.99 M BRL |
-| computers_accessories | 0.91 M BRL |
-
-Ces 5 catégories représentent :
-
-```text
-39.7 % du chiffre d'affaires
-```
-
----
-
-## E. Analyse géographique
-
-Études :
-
-- Flux vendeur → client
-- États rentables mais mal servis
-- Intra-état vs inter-état
-
-Résultat :
-
-Les commandes intra-état obtiennent :
-
-- Meilleures notes
-- Moins de retards
-
-Ce qui justifie une stratégie favorisant les vendeurs locaux.
-
----
-
-# 🤖 Analyses Bonus
-
-## Segmentation RFM
-
-Classification clients :
-
-- Champions
-- Loyaux
-- Nouveaux
-- À risque
-- Perdus
-
----
-
-## Machine Learning
-
-Modèle :
-
-```text
-Random Forest Classifier
-```
-
-Objectif :
-
-Prédire les notes faibles :
-
-```text
-review_score <= 2
-```
-
-Variables les plus importantes :
-
-1. délai_livraison
-2. est_en_retard
-3. freight_value
-
-Validation supplémentaire de l'importance du levier logistique.
-
----
-
-# 🚨 Principaux Problèmes Identifiés
-
-## 1. Retards de livraison
-
-Impact :
-
-```text
-4.14 → 2.26
-```
-
-sur la note moyenne.
-
----
-
-## 2. Hétérogénéité des vendeurs
-
-Une trentaine de vendeurs concentrent une part importante des avis négatifs.
-
----
-
-## 3. Disparités géographiques
-
-Nord et Nord-Est :
-
-- délais élevés
-- retards élevés
-- qualité de service inférieure
-
----
-
-# 💡 Recommandations Business
-
-### Priorité Haute
-
-- Renégocier les SLA transporteurs
-- Surveiller les vendeurs problématiques
-- Recalibrer les dates estimées de livraison
-
-### Priorité Moyenne
-
-- Coaching nouveaux vendeurs
-- Réduction ciblée des frais de livraison
-- Développer certaines catégories performantes
-
-### Priorité Basse
-
-- Dashboard temps réel
-- Enquêtes qualitatives
-- Tests A/B sur les frais de livraison
-
----
-
-# 🧪 Tests
-
-Exécution :
-
-```bash
+```powershell
 pytest tests/ -v --tb=short
 ```
 
-Les tests couvrent :
+## Colis livré
 
-- qualité des jointures
-- cohérence des données
-- calculs d'indicateurs
-- pipeline de nettoyage
+Celui-ci est arrivé à l'heure. Il contient tout le projet, et ses étiquettes mènent à la suite.
 
----
+<p align="center">
+  <a href="https://amine-aitali-5752.netlify.app/"><img src="docs/images/bordereau.svg" alt="Bordereau de livraison. Expéditeur : Amine Ait Ali. Destinataire : vous. Contenu : 1 audit, 6 notebooks, 30 figures. Statut : livré. Un QR code ouvre le portfolio." width="100%"></a>
+</p>
 
-# 📦 Livrables
+<p align="center">
+  <a href="https://amine-aitali-5752.netlify.app/"><img src="docs/images/etiquette_portfolio.svg" alt="Portfolio : mes études de cas" width="265"></a>
+  <a href="https://github.com/amine-LabsCraft"><img src="docs/images/etiquette_github.svg" alt="GitHub : mes autres dépôts" width="265"></a>
+  <a href="LICENSE"><img src="docs/images/etiquette_licence.svg" alt="Licence MIT : code réutilisable" width="265"></a>
+</p>
 
-- ✅ Notebook principal (Run All)
-- ✅ Master Table analytique
-- ✅ 24 figures haute résolution
-- ✅ Rapport final complet
-- ✅ Modules Python réutilisables
-- ✅ Tests automatisés
+**Un défaut dans le colis ?** [Ouvrez une issue](https://github.com/amine-LabsCraft/olist-ecommerce-data-audit/issues), le retour est gratuit.
 
----
-
-# 👨‍💻 Auteur
-
-Amine Ait Ali
-
-Projet académique réalisé dans le cadre du module :
-
-**Traitement de Données**
-
-Année universitaire 2025–2026
-
----
-
-# 📄 Licence
-
-Projet réalisé à des fins pédagogiques et académiques.
+<p align="center"><sub>
+  Conçu par <a href="https://github.com/amine-LabsCraft">Amine Ait Ali</a> (<a href="https://amine-aitali-5752.netlify.app/">portfolio</a>) pour le module Traitement de Données, année 2025-2026.<br>
+  Code sous <a href="LICENSE">licence MIT</a>. Données Olist sous <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>.
+</sub></p>
