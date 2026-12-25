@@ -1,62 +1,144 @@
 <p align="center">
-  <img src="docs/images/banniere.svg" alt="Deux camionnettes livrent un colis : celle qui arrive à l'heure obtient 4,14 sur 5, celle qui arrive en retard 2,26 sur 5" width="100%">
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/hero-mobile-sombre.svg">
+  <source media="(max-width: 600px)" srcset="docs/images/hero-mobile-clair.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-sombre.svg">
+  <img src="docs/images/hero-clair.svg" alt="Un colis en retard perd presque deux étoiles. Audit data d&#x27;Olist, une marketplace brésilienne : 99 441 commandes, 3 095 vendeurs, 27 États, note moyenne de 4,02 sur 5." width="100%">
+</picture>
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-15803d" alt="Licence MIT"></a>
-  <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce"><img src="https://img.shields.io/badge/données-Olist%20sur%20Kaggle-1d4ed8" alt="Données Olist sur Kaggle"></a>
-  <a href="notebooks/00_MASTER.ipynb"><img src="https://img.shields.io/badge/notebooks-6-c2261c" alt="6 notebooks Jupyter"></a>
+  <a href="#le-retard-coûte-cher"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/btn-resultats-sombre.svg"><img src="docs/images/btn-resultats-clair.svg" alt="Voir les résultats" height="46"></picture></a>
+  <a href="#lancer-le-projet"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/btn-lancer-sombre.svg"><img src="docs/images/btn-lancer-clair.svg" alt="Lancer le projet" height="46"></picture></a>
+  <a href="reports/rapport_final.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/btn-rapport-sombre.svg"><img src="docs/images/btn-rapport-clair.svg" alt="Lire le rapport" height="46"></picture></a>
+  <a href="https://amine-aitali-5752.netlify.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/btn-portfolio-sombre.svg"><img src="docs/images/btn-portfolio-clair.svg" alt="Voir mon portfolio" height="46"></picture></a>
 </p>
-
-<p align="center"><b>
-  <a href="#à-vous-de-deviner">Deviner</a> &nbsp;|&nbsp;
-  <a href="#la-marketplace-en-chiffres">Chiffres</a> &nbsp;|&nbsp;
-  <a href="#ce-que-révèle-laudit">Résultats</a> &nbsp;|&nbsp;
-  <a href="#les-décisions-à-prendre">Décisions</a> &nbsp;|&nbsp;
-  <a href="#le-trajet-des-données">Données</a> &nbsp;|&nbsp;
-  <a href="#démarrage-rapide">Installer</a> &nbsp;|&nbsp;
-  <a href="#colis-livré">Auteur</a>
-</b></p>
 
 # Audit data d'une marketplace e-commerce
 
-Olist relie des milliers de vendeurs brésiliens à leurs clients. Entre septembre 2016 et octobre 2018, près de 100 000 commandes y ont laissé une trace : prix, trajet, date promise, date réelle, note du client.
+Olist relie des milliers de vendeurs brésiliens à leurs clients. Entre septembre 2016 et octobre 2018, près de 100 000 commandes y ont laissé une trace : prix, trajet, date promise, date réelle, note du client. Ce projet suit ces traces, de la donnée brute à la décision, pour répondre à une question :
 
-Ce projet remonte ces traces pour répondre à une question :
+> **Si nous dirigions cette marketplace, que changerions-nous d'abord ?**
 
-> Si nous étions responsables de cette marketplace, que changerions-nous d'abord pour satisfaire les clients et améliorer la performance ?
+## Le retard coûte cher
 
-## À vous de deviner
+Olist annonce une date de livraison à chaque client. Tant que le colis arrive avant, la note reste stable, autour de 4,2. Dès que la date est dépassée, elle s'effondre.
 
-Vous venez de prendre la direction d'Olist. Faites votre pari, **puis** ouvrez le colis.
+<p align="center">
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/falaise-mobile-sombre.svg">
+  <source media="(max-width: 600px)" srcset="docs/images/falaise-mobile-clair.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/falaise-sombre.svg">
+  <img src="docs/images/falaise-clair.svg" alt="Note moyenne selon le retard : 4,2 avant la date promise, 4,0 le jour même, 2,6 à trois jours de retard, 1,7 après une semaine." width="100%">
+</picture>
+</p>
+
+En moyenne, une livraison à l'heure obtient **4,14** et une livraison en retard **2,26**. L'écart de **1,88 point** est statistiquement significatif (test de Mann-Whitney, p < 0,001).
 
 <details>
-<summary><b>Colis 1.</b> Combien de points séparent la note d'une livraison en retard de celle d'une livraison à l'heure ?</summary>
+<summary><b>Voir les chiffres de la courbe</b></summary>
 <br>
 
-**1,88 point sur 5.** La note moyenne passe de 4,14 à 2,26. L'écart est statistiquement significatif (test de Mann-Whitney, p < 0,001), et c'est le résultat le plus net de l'audit.
+| Livraison par rapport à la date promise | Note moyenne |
+|---|---:|
+| **De 25 jours à 1 jour avant** | **4,22** |
+| 7 jours avant | 4,20 |
+| 3 jours avant | 4,01 |
+| Le jour promis | 3,99 |
+| 1 jour après | 3,68 |
+| 2 jours après | 3,15 |
+| 3 jours après | 2,58 |
+| 5 jours après | 2,14 |
+| 7 jours après | 1,89 |
+| 10 jours après | 1,56 |
+| **De 7 à 25 jours après** | **1,71** |
+
+<sub>Calcul fait pour ce README à partir de la master table, sur les lignes de commande livrées et notées, avec l'écart en jours calendaires. Il ne figure pas dans les notebooks.</sub>
 
 </details>
 
+## La carte des retards
+
+Un client de l'Alagoas est livré en retard près de cinq fois plus souvent qu'un client de São Paulo.
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/carte-sombre.svg">
+  <img src="docs/images/carte-clair.svg" alt="Carte du Brésil : part des livraisons en retard par État. En tête, Alagoas 20,0 %, Maranhão 17,3 %, Sergipe 15,6 %, Piauí 13,1 % et Ceará 13,0 %. Moyenne du pays : 6,4 %." width="100%">
+</picture>
+</p>
+
 <details>
-<summary><b>Colis 2.</b> La moyenne nationale des retards est de 6,41 %. Jusqu'où monte l'État le plus touché ?</summary>
+<summary><b>Voir les 27 États</b></summary>
 <br>
 
-**Près de 20 %, dans l'Alagoas (AL).** Suivent le Maranhão, le Sergipe, le Piauí et le Ceará : les cinq premiers sont tous dans le Nord-Est.
-
-<img src="reports/figures/viz_b2_retard_par_etat.png" alt="Taux de retard par État : Alagoas en tête à près de 20 %, Amazonas en dernier à 3 %, moyenne nationale à 6,41 %" width="100%">
+| État | Retards | État | Retards | État | Retards |
+|---|---:|---|---:|---|---:|
+| Alagoas (AL) | 20,0 % | Paraíba (PB) | 10,4 % | Distrito Federal (DF) | 5,8 % |
+| Maranhão (MA) | 17,3 % | Roraima (RR) | 9,6 % | Rio Grande do Sul (RS) | 5,7 % |
+| Sergipe (SE) | 15,6 % | Tocantins (TO) | 9,5 % | Minas Gerais (MG) | 4,3 % |
+| Piauí (PI) | 13,1 % | Mato Grosso do Sul (MS) | 8,8 % | São Paulo (SP) | 4,3 % |
+| Ceará (CE) | 13,0 % | Rio Grande do Norte (RN) | 8,8 % | Rondônia (RO) | 3,9 % |
+| Bahia (BA) | 11,5 % | Pernambuco (PE) | 8,8 % | Paraná (PR) | 3,8 % |
+| Rio de Janeiro (RJ) | 11,2 % | Santa Catarina (SC) | 8,0 % | Amapá (AP) | 3,7 % |
+| Pará (PA) | 11,0 % | Goiás (GO) | 6,1 % | Acre (AC) | 3,3 % |
+| Espírito Santo (ES) | 10,6 % | Mato Grosso (MT) | 5,9 % | Amazonas (AM) | 3,0 % |
 
 </details>
 
+## Treize vendeurs à suivre de près
+
+Inutile de contrôler tout le monde. En croisant la note, les retards et le chiffre d'affaires, la liste se réduit à 13 vendeurs.
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/vendeurs-sombre.svg">
+  <img src="docs/images/vendeurs-clair.svg" alt="13 vendeurs à surveiller sur 3 095 : 7 ont une note sous 3, 1 dépasse 30 % de retards, 7 ont de grosses ventes et une note sous 3,5. Deux vendeurs cumulent deux critères." width="100%">
+</picture>
+</p>
+
+La liste complète est dans [`vendeurs_a_surveiller.csv`](data/processed/vendeurs_a_surveiller.csv).
+
 <details>
-<summary><b>Colis 3.</b> Sur 3 095 vendeurs, combien faut-il surveiller en priorité ?</summary>
+<summary><b>Comment chaque vendeur est noté</b></summary>
 <br>
 
-**13 seulement.** Ils ont au moins 30 commandes et remplissent au moins un critère : une note sous 3, plus de 30 % de retards, ou un gros chiffre d'affaires avec une note sous 3,5. La liste est dans [`vendeurs_a_surveiller.csv`](data/processed/vendeurs_a_surveiller.csv).
+```text
+score_vendeur = 0,40 × note
+              + 0,30 × (1 - taux de retard)
+              + 0,20 × livraisons réussies
+              + 0,10 × régularité
+```
+
+Le score classe les vendeurs, repère ceux à risque et fait ressortir les meilleurs partenaires. Dans le visuel, « grosses ventes » désigne les 20 % de vendeurs au plus gros chiffre d'affaires, parmi ceux qui ont au moins 30 commandes.
 
 </details>
 
-## La marketplace en chiffres
+## La proximité paie
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/proximite-sombre.svg">
+  <img src="docs/images/proximite-clair.svg" alt="Vendeur et client dans le même État : 7,5 jours et 4,4 % de retards. Dans deux États différents : 14,6 jours et 7,6 % de retards." width="100%">
+</picture>
+</p>
+
+La note suit : **4,15** quand vendeur et client sont dans le même État, **3,95** sinon. C'est l'argument principal pour mettre en avant les vendeurs locaux.
+
+## Ce qui se vend
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/categories-sombre.svg">
+  <img src="docs/images/categories-clair.svg" alt="Chiffre d&#x27;affaires en millions de réaux : beauté et santé 1,26 ; montres et cadeaux 1,21 ; linge de maison 1,04 ; sport et loisirs 0,99 ; accessoires informatiques 0,91." width="100%">
+</picture>
+</p>
+
+Ces cinq catégories, sur 73, pèsent **39,7 %** d'un chiffre d'affaires total de **13,59 millions de réaux** (BRL).
+
+<details>
+<summary><b>Voir tous les indicateurs et le tableau de bord</b></summary>
+<br>
 
 | Activité | | Expérience client | |
 |---|---:|---|---:|
@@ -66,77 +148,31 @@ Vous venez de prendre la direction d'Olist. Faites votre pari, **puis** ouvrez l
 | Vendeurs | 3 095 | Délai moyen | 12,01 jours |
 | Catégories | 73 | Panier moyen | 136,68 BRL |
 
-<img src="reports/figures/viz_dashboard_final.png" alt="Tableau de bord de l'audit : chiffre d'affaires mensuel, retards par État, note selon le retard, catégories, distribution des notes et des délais" width="100%">
+<img src="reports/figures/viz_dashboard_final.png" alt="Tableau de bord produit par les notebooks : chiffre d'affaires mensuel, retards par État, note selon le retard, catégories, distribution des notes et des délais" width="100%">
 
 <sub>Les moyennes et les taux sont calculés par ligne de commande. Une commande sans date de livraison compte comme non en retard.</sub>
 
-## Ce que révèle l'audit
-
-### La proximité paie
-
-| Trajet | Note moyenne | Retards | Délai moyen |
-|---|---:|---:|---:|
-| Vendeur et client dans le même État | 4,15 | 4,4 % | 7,5 jours |
-| Vendeur et client dans deux États | 3,95 | 7,6 % | 14,6 jours |
-
-C'est l'argument principal pour mettre en avant les vendeurs locaux.
-
-### Cinq catégories portent 39,7 % du chiffre d'affaires
-
-| Catégorie | Chiffre d'affaires |
-|---|---:|
-| `health_beauty` | 1,26 M BRL |
-| `watches_gifts` | 1,21 M BRL |
-| `bed_bath_table` | 1,04 M BRL |
-| `sports_leisure` | 0,99 M BRL |
-| `computers_accessories` | 0,91 M BRL |
-
-### Chaque vendeur a un score
-
-Le score sert à classer les vendeurs, à repérer ceux à risque et à identifier les meilleurs partenaires.
-
-```text
-score_vendeur = 0,40 × note
-              + 0,30 × (1 - taux de retard)
-              + 0,20 × livraisons réussies
-              + 0,10 × régularité
-```
-
-<details>
-<summary><b>Pour aller plus loin :</b> segmentation RFM et prédiction des mauvaises notes</summary>
-<br>
-
-**Segmentation RFM.** Les clients sont répartis en cinq groupes : Champions, Loyaux, Nouveaux, À risque et Perdus.
-
-**Prédiction des notes faibles.** Un Random Forest cherche les commandes notées 2 ou moins. Il atteint un ROC-AUC de 0,79 et retrouve 45 % des mauvaises notes. Les variables qui pèsent le plus sont les frais de livraison, le poids du produit et le délai de livraison.
-
 </details>
 
-## Les décisions à prendre
+## Que faire, et dans quel ordre
 
-| Priorité | Décision |
-|---|---|
-| **Haute** | Renégocier les engagements de délai avec les transporteurs |
-| **Haute** | Surveiller les 13 vendeurs problématiques |
-| **Haute** | Recalibrer les dates de livraison annoncées |
-| Moyenne | Accompagner les nouveaux vendeurs |
-| Moyenne | Réduire les frais de livraison de façon ciblée |
-| Moyenne | Développer les catégories bien notées |
-| Basse | Suivre les retards en temps réel |
-| Basse | Mener des enquêtes qualitatives |
-| Basse | Tester les frais de livraison avec des tests A/B |
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/decisions-sombre.svg">
+  <img src="docs/images/decisions-clair.svg" alt="À faire d&#x27;abord : renégocier les délais avec les transporteurs, surveiller les 13 vendeurs à risque, annoncer des dates de livraison réalistes. Ensuite : accompagner les nouveaux vendeurs, réduire certains frais de livraison, mettre en avant les catégories bien notées. Plus tard : suivre les retards en temps réel, interroger les clients mécontents, tester les frais de livraison." width="100%">
+</picture>
+</p>
 
 Le raisonnement complet est dans le [rapport final](reports/rapport_final.md).
 
 ## Le trajet des données
 
-```mermaid
-flowchart LR
-    A["9 fichiers<br/>CSV"] --> B["<b>01 et 02</b><br/>Explorer, nettoyer,<br/>joindre"]
-    B --> C[("Master table<br/>113 425 lignes")]
-    C --> D["<b>03 et 04</b><br/>Mesurer,<br/>analyser"]
-    D --> E["<b>05</b><br/>Décider"]
-```
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/trajet-sombre.svg">
+  <img src="docs/images/trajet-clair.svg" alt="Collecter 9 tables, nettoyer, joindre en une table de 113 425 lignes, analyser en 30 figures, décider 9 actions." width="100%">
+</picture>
+</p>
 
 <details>
 <summary><b>Les 9 tables sources</b></summary>
@@ -168,6 +204,16 @@ flowchart LR
 </details>
 
 <details>
+<summary><b>La segmentation des clients et le modèle prédictif</b></summary>
+<br>
+
+**Segmentation RFM.** Les clients sont répartis en cinq groupes : Champions, Loyaux, Nouveaux, À risque et Perdus.
+
+**Prédiction des notes faibles.** Un Random Forest cherche les commandes notées 2 ou moins. Il atteint un ROC-AUC de 0,79 et retrouve 45 % des mauvaises notes. Les variables qui pèsent le plus sont les frais de livraison, le poids du produit et le délai de livraison.
+
+</details>
+
+<details>
 <summary><b>L'organisation du dépôt</b></summary>
 <br>
 
@@ -188,7 +234,7 @@ olist-ecommerce-data-audit/
 
 </details>
 
-## Démarrage rapide
+## Lancer le projet
 
 Les données sont incluses : prévoyez environ 270 Mo.
 
@@ -215,23 +261,26 @@ Les tests vérifient les jointures, la cohérence des données et les indicateur
 pytest tests/ -v --tb=short
 ```
 
-## Colis livré
-
-Celui-ci est arrivé à l'heure. Il contient tout le projet, et ses étiquettes mènent à la suite.
+## L'auteur
 
 <p align="center">
-  <a href="https://amine-aitali-5752.netlify.app/"><img src="docs/images/bordereau.svg" alt="Bordereau de livraison. Expéditeur : Amine Ait Ali. Destinataire : vous. Contenu : 1 audit, 6 notebooks, 30 figures. Statut : livré. Un QR code ouvre le portfolio." width="100%"></a>
+<a href="https://amine-aitali-5752.netlify.app/">
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/signature-mobile-sombre.svg">
+  <source media="(max-width: 600px)" srcset="docs/images/signature-mobile-clair.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/signature-sombre.svg">
+  <img src="docs/images/signature-clair.svg" alt="Colis livré. Amine AIT ALI, Data &amp; AI Engineer, élève-ingénieur à l&#x27;ENSA Khouribga. Casablanca, Maroc." width="100%">
+</picture>
+</a>
 </p>
 
 <p align="center">
-  <a href="https://amine-aitali-5752.netlify.app/"><img src="docs/images/etiquette_portfolio.svg" alt="Portfolio : mes études de cas" width="265"></a>
-  <a href="https://github.com/amine-LabsCraft"><img src="docs/images/etiquette_github.svg" alt="GitHub : mes autres dépôts" width="265"></a>
-  <a href="LICENSE"><img src="docs/images/etiquette_licence.svg" alt="Licence MIT : code réutilisable" width="265"></a>
+  <a href="https://amine-aitali-5752.netlify.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/btn-portfolio-sombre.svg"><img src="docs/images/btn-portfolio-clair.svg" alt="Voir mon portfolio" height="46"></picture></a>
+  <a href="https://github.com/amine-LabsCraft"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/btn-github-sombre.svg"><img src="docs/images/btn-github-clair.svg" alt="Mes autres projets sur GitHub" height="46"></picture></a>
+  <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/btn-licence-sombre.svg"><img src="docs/images/btn-licence-clair.svg" alt="Licence MIT" height="46"></picture></a>
 </p>
-
-**Un défaut dans le colis ?** [Ouvrez une issue](https://github.com/amine-LabsCraft/olist-ecommerce-data-audit/issues), le retour est gratuit.
 
 <p align="center"><sub>
-  Conçu par <a href="https://github.com/amine-LabsCraft">Amine Ait Ali</a> (<a href="https://amine-aitali-5752.netlify.app/">portfolio</a>) pour le module Traitement de Données, année 2025-2026.<br>
-  Code sous <a href="LICENSE">licence MIT</a>. Données Olist sous <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>.
+  Projet du module Traitement de Données, année 2025-2026. Une erreur, une idée ? <a href="https://github.com/amine-LabsCraft/olist-ecommerce-data-audit/issues">Ouvrez une issue</a>.<br>
+  Code sous <a href="LICENSE">licence MIT</a>. Données <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce">Olist</a> sous <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Contours des États : IBGE.
 </sub></p>
